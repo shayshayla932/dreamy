@@ -78,7 +78,7 @@
       document.removeEventListener("keydown", key);
       panel.style.transform = "";
       el.classList.remove("is-in", "is-drag");
-      setTimeout(() => el.remove(), now === true || still() ? 0 : 320);
+      setTimeout(() => el.remove(), now === true || still() ? 0 : 200);
       if (from?.isConnected) from.focus({ preventScroll: true });
     };
     const key = (e) => {
@@ -134,7 +134,7 @@
   }
   function hop() {
     if (still()) return;
-    $(".cr-me-puff")?.animate?.([{ transform: "none" }, { transform: "scale(1.09,.88)", offset: 0.22 }, { transform: "translateY(-16px) scale(.96,1.06)", offset: 0.5 }, { transform: "scale(1.04,.95)", offset: 0.78 }, { transform: "none" }], { duration: 560, easing: "ease-out" });
+    $(".cr-me-puff")?.animate?.([{ transform: "none" }, { transform: "scale(1.09,.88)", offset: 0.22 }, { transform: "translateY(-10px) scale(.96,1.06)", offset: 0.5 }, { transform: "scale(1.04,.95)", offset: 0.78 }, { transform: "none" }], { duration: 360, easing: "ease-out" });
   }
   function dress() {
     const host = $(".cr-me-puff"), box = $("#me");
@@ -281,7 +281,7 @@
       const d = b.dataset;
       if (d.wax) { app().setPuffLook({ color: d.wax }); dress(); hop(); }
       else if (d.put) { put(d.put); hop(); }
-      else if (d.rack) { if (d.rack !== tab) { tab = d.rack; choose(b.parentNode, b, "data-rack"); rack(); if (!still()) $(".me-wear", box).animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.9,.25,1)" }); } }
+      else if (d.rack) { if (d.rack !== tab) { tab = d.rack; choose(b.parentNode, b, "data-rack"); rack(); if (!still()) $(".me-wear", box).animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: "ease-out" }); } }
       else if (b.closest(".me-try")) ui().openPaywall?.("outfit", null, { look: look() });
       else if (b.matches(".me-dice")) { surprise(); hop(); }
       else if (b.matches(".me-bare")) { bare(); hop(); }

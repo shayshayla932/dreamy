@@ -1275,7 +1275,6 @@
       <button type="button" class="pz-skip ob-skip">${esc(c("skip"))}</button>`;
     const page = flow.querySelector(".ob-page"), puff = flow.querySelector(".ob-puff button");
     const save = () => writeJSON(PROFILE_KEY, prof);
-    const wipe = (color, fn) => (window.PuffCrayon?.wipe ? window.PuffCrayon.wipe(color, fn) : fn());
     let alive = true, at = "", mood = "", trail = [];
     const setPuff = (eyes) => { if (mood !== (eyes || "open")) { mood = eyes || "open"; puff.innerHTML = puffSVG(eyes ? { eyes } : {}); } };
     const words = () => { const A = AFFIRM[lang()]; prof.robotic = A.robotic[prof.intents[0]] || A.robotic.self; prof.story = prof.words.trim() ? A.story(prof.name.trim(), prof.words.trim()) : A.fallback; };
@@ -1316,16 +1315,16 @@
     const cards = (list, picked, titles) => list.map(([id, , title], i) => `<button type="button" class="ob-card${picked.includes(id) ? " is-on" : ""}" data-id="${id}" aria-pressed="${picked.includes(id)}" style="--bg:${OPT_PAPER[id]};--r:${[-2.5, 1.8, -1.2, 2.2, -1.8, 2.6][i % 6]}deg;--i:${i}"><span class="ob-paper"><img alt="" src="assets/crayon/${titles ? "art" : "st"}_${OPT_ART[id]}.webp"><b>${nl(titles?.[id] || title)}</b></span>${CIRCLE}</button>`).join("");
     const next = () => page.querySelector("[data-next]");
     const PAGES = {
-      hi: { wax: "#A9D8FF", html: () => `<h1>${nl(T.hi)}</h1><p class="ob-sub">${esc(T.hiSub)}</p>${cta(T.go, `<button type="button" class="ob-more" data-login>${esc(c("obHave"))}</button>`)}`,
+      hi: { html: () => `<h1>${nl(T.hi)}</h1><p class="ob-sub">${esc(T.hiSub)}</p>${cta(T.go, `<button type="button" class="ob-more" data-login>${esc(c("obHave"))}</button>`)}`,
         on() { next().onclick = () => go("name"); page.querySelector("[data-login]").onclick = () => finish({ auth: "login" }); } },
-      name: { wax: "#FFC1D6", html: () => `<h1>${nl(T.name)}</h1><svg class="cr-doodle cr-wx ob-marks" viewBox="0 0 80 80" aria-hidden="true"><path pathLength="1" stroke="#1F47E6" stroke-width="8" d="M16,48 L36,14"></path><path pathLength="1" stroke="#1F47E6" stroke-width="8" d="M38,74 L70,50"></path></svg><label class="ob-tag"><span><b>${esc(T.hello)}</b>${esc(T.helloSub)}</span><input maxlength="24" autocomplete="nickname" enterkeyhint="done" aria-label="${esc(c("obNamePh"))}" placeholder="${esc(c("obNamePh"))}" value="${esc(prof.name)}"></label>${cta(T.nameOk)}`,
+      name: { html: () => `<h1>${nl(T.name)}</h1><svg class="cr-doodle cr-wx ob-marks" viewBox="0 0 80 80" aria-hidden="true"><path pathLength="1" stroke="#1F47E6" stroke-width="8" d="M16,48 L36,14"></path><path pathLength="1" stroke="#1F47E6" stroke-width="8" d="M38,74 L70,50"></path></svg><label class="ob-tag"><span><b>${esc(T.hello)}</b>${esc(T.helloSub)}</span><input maxlength="24" autocomplete="nickname" enterkeyhint="done" aria-label="${esc(c("obNamePh"))}" placeholder="${esc(c("obNamePh"))}" value="${esc(prof.name)}"></label>${cta(T.nameOk)}`,
         on() {
           const f = page.querySelector("input"), sync = () => { next().disabled = !f.value.trim(); f.style.fontSize = `${Math.max(28, Math.min(64, 480 / Math.max(6, f.value.length)))}px`; };
           f.oninput = sync; sync();
           f.onkeydown = (e) => { if (e.key === "Enter" && f.value.trim()) { e.preventDefault(); next().click(); } };
           next().onclick = () => { prof.name = f.value.trim(); f.blur(); save(); go("want"); };
         } },
-      want: { wax: "#F2413B", html: () => `<h1>${nl(T.want(prof.name))}</h1><div class="ob-grid">${cards(c("intents"), prof.intents, T.wants)}</div><p class="cr-hand ob-hint">${esc(T.wantHint)}</p>${cta(T.next)}`,
+      want: { html: () => `<h1>${nl(T.want(prof.name))}</h1><div class="ob-grid">${cards(c("intents"), prof.intents, T.wants)}</div><p class="cr-hand ob-hint">${esc(T.wantHint)}</p>${cta(T.next)}`,
         on() {
           const sync = () => { next().disabled = !prof.intents.length; setPuff(prof.intents.length ? "squeeze" : ""); };
           page.querySelectorAll(".ob-card").forEach((b) => { b.onclick = () => {
@@ -1336,7 +1335,7 @@
           sync();
           next().onclick = () => { save(); go("mood"); };
         } },
-      mood: { wax: "#FFD84D", html: () => `<h1>${nl(T.mood)}</h1><div class="ob-grid ob-two">${cards(c("moods"), [prof.mood])}</div><p class="cr-hand ob-hint" aria-live="polite">${esc(prof.mood ? c("obMoodReply")[prof.mood] : T.moodHint)}</p>${cta(T.next)}`,
+      mood: { html: () => `<h1>${nl(T.mood)}</h1><div class="ob-grid ob-two">${cards(c("moods"), [prof.mood])}</div><p class="cr-hand ob-hint" aria-live="polite">${esc(prof.mood ? c("obMoodReply")[prof.mood] : T.moodHint)}</p>${cta(T.next)}`,
         on() {
           next().disabled = !prof.mood;
           page.querySelectorAll(".ob-card").forEach((b) => { b.onclick = () => {
@@ -1347,14 +1346,14 @@
           }; });
           next().onclick = () => { save(); go("words"); };
         } },
-      words: { wax: "#8DB2FF", html: () => { const ex = c("wordsEx"); return `<h1>${nl(T.words)}</h1><div class="ob-sheet"><i class="cr-tape"></i><textarea maxlength="300" aria-label="${esc(T.words.replace(/\n/g, " "))}" placeholder="${esc(c("obWordsPh"))}">${esc(prof.words)}</textarea></div><p class="cr-hand ob-hint">${esc(T.wordsHint)}</p><div class="ob-ex">${prof.intents.slice(0, 3).map((k) => ex[k]).filter(Boolean).map((x) => `<button type="button" class="cr-prompt">${esc(x)}</button>`).join("")}</div>${cta(T.wordsOk)}`; },
+      words: { html: () => { const ex = c("wordsEx"); return `<h1>${nl(T.words)}</h1><div class="ob-sheet"><i class="cr-tape"></i><textarea maxlength="300" aria-label="${esc(T.words.replace(/\n/g, " "))}" placeholder="${esc(c("obWordsPh"))}">${esc(prof.words)}</textarea></div><p class="cr-hand ob-hint">${esc(T.wordsHint)}</p><div class="ob-ex">${prof.intents.slice(0, 3).map((k) => ex[k]).filter(Boolean).map((x) => `<button type="button" class="cr-prompt">${esc(x)}</button>`).join("")}</div>${cta(T.wordsOk)}`; },
         on() {
           const f = page.querySelector("textarea"), sync = () => { next().disabled = !f.value.trim(); };
           f.oninput = sync; sync();
           page.querySelectorAll(".cr-prompt").forEach((b) => { b.onclick = () => { const cur = f.value.trim().replace(/[，,.。]$/, ""); f.value = cur ? `${cur}${lang() === "en" ? ". " : "，"}${b.textContent}` : b.textContent; sync(); }; });
           next().onclick = () => { prof.words = f.value.trim(); f.blur(); save(); go("remind"); };
         } },
-      remind: { wax: "#A9D8FF", html: () => `<div class="ob-sky ob-sunset" aria-hidden="true"></div><div class="ob-sky ob-night" aria-hidden="true"></div><h1>${nl(T.remind)}</h1><label class="ob-clock"><b aria-hidden="true"></b><input type="time" aria-label="${esc(T.pickTime)}"></label><p class="cr-hand ob-hint">${esc(T.pickTime)}</p><div class="ob-times" role="group">${T.times.map((x, i) => `<button type="button" data-t="${i}">${esc(x)}</button>`).join("")}</div>${cta(T.remindOk, `<button type="button" class="ob-more" data-no>${esc(c("obRemindNo"))}</button>`)}`,
+      remind: { html: () => `<div class="ob-sky ob-sunset" aria-hidden="true"></div><div class="ob-sky ob-night" aria-hidden="true"></div><h1>${nl(T.remind)}</h1><label class="ob-clock"><b aria-hidden="true"></b><input type="time" aria-label="${esc(T.pickTime)}"></label><p class="cr-hand ob-hint">${esc(T.pickTime)}</p><div class="ob-times" role="group">${T.times.map((x, i) => `<button type="button" data-t="${i}">${esc(x)}</button>`).join("")}</div>${cta(T.remindOk, `<button type="button" class="ob-more" data-no>${esc(c("obRemindNo"))}</button>`)}`,
         on() {
           const f = page.querySelector("input"), face = page.querySelector(".ob-clock b"), AT = [[8, 0], [18, 30], [21, 30]];
           const sync = () => {
@@ -1372,7 +1371,7 @@
           next().onclick = () => { save(); scheduleReminder(prof.remind.hour, prof.remind.minute); go("first"); };
           page.querySelector("[data-no]").onclick = () => { save(); go("first"); };
         } },
-      first: { wax: "#FFD84D", html: () => `<h1>${esc(T.first)}</h1><div class="cr-paper ob-first"><div class="cr-tape"></div><div class="cr-canvas"></div><div class="cr-caption">${esc(prof.robotic)}</div></div><p class="cr-hand ob-hint" aria-live="polite"></p>${cta(T.firstOk)}`,
+      first: { html: () => `<h1>${esc(T.first)}</h1><div class="cr-paper ob-first"><div class="cr-tape"></div><div class="cr-canvas"></div><div class="cr-caption">${esc(prof.robotic)}</div></div><p class="cr-hand ob-hint" aria-live="polite"></p>${cta(T.firstOk)}`,
         before() { words(); save(); app()?.setRobotic?.(prof.robotic); },
         on() {
           const sheet = window.PuffCrayon?.sheet?.(page.querySelector(".cr-canvas")), art = window.PuffCrayon?.artFor?.(prof.robotic) || "flower";
@@ -1398,7 +1397,7 @@
           sync();
           next().onclick = () => { puff.onclick = null; openPaywall("onboarding", () => go("keep")); };
         } },
-      keep: { wax: "#A9D8FF", html: () => `<h1>${nl(T.keep)}</h1><p class="ob-sub">${esc(T.keepSub)}</p><div class="ob-foot">${[
+      keep: { html: () => `<h1>${nl(T.keep)}</h1><p class="ob-sub">${esc(T.keepSub)}</p><div class="ob-foot">${[
           ...(appleAvailable() ? [["apple", `${APPLE_LOGO}<span>${esc(c("obApple"))}</span>`, 1]] : []),
           ["google", `${GOOGLE_G}<span>${esc(c("obGoogle"))}</span>`, !appleAvailable()],
           ["register", esc(c("obEmail"))],
@@ -1423,8 +1422,8 @@
       flow.classList.toggle("is-first", !trail.length || id === "keep");
       P.on();
     }
-    function go(id) { wipe(PAGES[id].wax, () => { trail.push(at); show(id); }); }
-    flow.querySelector(".ob-back").addEventListener("click", () => { const id = trail[trail.length - 1]; if (id) wipe(PAGES[id].wax, () => { trail.pop(); show(id); }); });
+    function go(id) { trail.push(at); show(id); }
+    flow.querySelector(".ob-back").addEventListener("click", () => { const id = trail[trail.length - 1]; if (id) { trail.pop(); show(id); } });
 
     document.body.appendChild(flow);
     show("hi");

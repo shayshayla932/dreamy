@@ -4706,7 +4706,6 @@
     }
     renderHistoryTagBar();
     els.affirmHistoryList.innerHTML = "";
-    window.PuffCrayon?.affirm?.();
 
     const items = [...state.affirmHistory]
       .sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1))
@@ -4723,6 +4722,7 @@
       li.className = "empty-msg";
       li.textContent = t("historyEmpty");
       els.affirmHistoryList.appendChild(li);
+      window.PuffCrayon?.affirm?.();
       return;
     }
 
@@ -4731,6 +4731,7 @@
       li.className = "empty-msg";
       li.textContent = t("noTagMatches");
       els.affirmHistoryList.appendChild(li);
+      window.PuffCrayon?.affirm?.();
       return;
     }
 
@@ -5310,30 +5311,9 @@
     });
   }
 
-  function popRailNavIcon(btn) {
-    if (!btn) return;
-    const icon = btn.querySelector(".rail-icon-img");
-    btn.classList.remove("is-nav-pop");
-    icon?.classList.remove("is-icon-pop");
-    void btn.offsetWidth;
-    btn.classList.add("is-nav-pop");
-    if (icon) {
-      void icon.offsetWidth;
-      icon.classList.add("is-icon-pop");
-    }
-  }
-
-  function flashPageEnter(pageEl) {
-    if (!pageEl) return;
-    pageEl.classList.remove("page-enter");
-    void pageEl.offsetWidth;
-    pageEl.classList.add("page-enter");
-  }
-
   function revealAppPage(pageEl) {
     if (!pageEl) return;
     pageEl.hidden = false;
-    flashPageEnter(pageEl);
   }
 
   function flashSaveButton(btn) {
@@ -6904,7 +6884,6 @@
       if (key === activeNav) el?.setAttribute("aria-current", "page");
       else el?.removeAttribute("aria-current");
     });
-    popRailNavIcon(map[activeNav]);
     syncTopChrome();
     requestAnimationFrame(() => updateRailIndicator());
   }

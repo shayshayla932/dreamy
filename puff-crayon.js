@@ -174,103 +174,49 @@
   }
 
   /* ---------- text that always fits its box ---------- */
+  const fitted = new Map(); // measuring forces a layout, so each text is only measured once per box
   function fit(el, max, min, maxHeight) {
-    if (!el || !el.clientWidth) return;
+    const width = el?.clientWidth;
+    if (!width) return;
+    const key = [el.className || el.tagName, el.textContent, width, max, min, Math.round(maxHeight), lang(), document.fonts?.status].join("|");
     el.style.setProperty("transition", "none", "important"); // reduced-motion rules leave a tiny transition that spoils the measuring
-    let size = max;
-    el.style.fontSize = `${size}px`;
-    while (size > min && (el.scrollHeight > maxHeight + 2 || el.scrollWidth > el.clientWidth + 1)) {
-      size -= 2;
-      el.style.fontSize = `${size}px`;
+    const over = (n) => { el.style.fontSize = `${max - n * 2}px`; return el.scrollHeight > maxHeight + 2 || el.scrollWidth > el.clientWidth + 1; };
+    if (!fitted.has(key)) {
+      let lo = 0, hi = Math.ceil((max - min) / 2);
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (over(mid)) lo = mid + 1; else hi = mid; }
+      if (fitted.size > 200) fitted.clear();
+      fitted.set(key, lo);
     }
+    const size = `${max - fitted.get(key) * 2}px`;
+    if (el.style.fontSize !== size) el.style.fontSize = size;
   }
 
-  /* ---------- a crayon scribbles over one screen and uncovers the next ---------- */
-  // the scribble is kept for the first run, where every page has a color of its own
-  const WIPE = { home: "#8CC152", practice: "#3D3590", affirm: "#2F55E8", write: "#FFC1D6", diary: "#8DB2FF", days: "#8CC152", stickers: "#FFD84D", recap: "#FF9EC3", day: "#FFD84D", chat: "#B7A2F6", me: "#A9D8FF" };
-  let wiping = false, wipeRun = null;
-  function wipe(to, swap) {
-    if (wiping) return;
-    if (still() || document.hidden || !Element.prototype.animate) { swap(); return; }
-    let svg = $("#cr-wipe");
-    if (!svg) {
-      document.body.insertAdjacentHTML("beforeend", '<svg id="cr-wipe" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-60,60 L450,-40 L-60,240 L450,120 L-60,420 L450,300 L-60,600 L450,480 L-60,780 L450,660 L-60,940 L450,840"></path></svg>');
-      svg = $("#cr-wipe");
-    }
-    wiping = true;
-    if (wipeRun) { const old = wipeRun; wipeRun = null; old.cancel(); }
-    const path = svg.firstElementChild;
-    path.style.stroke = to[0] === "#" ? to : WIPE[to] || WIPE.home;
-    svg.style.visibility = "visible";
-    let done = false;
-    const land = () => { if (done) return; done = true; try { swap(); } finally { wiping = false; } };
-    const run = wipeRun = path.animate([{ strokeDashoffset: 1.05, easing: "cubic-bezier(.4,.1,.5,1)" }, { strokeDashoffset: 0, offset: 0.42 }, { strokeDashoffset: 0, offset: 0.52, easing: "cubic-bezier(.4,0,.3,1)" }, { strokeDashoffset: -1.05 }], { duration: 700 });
-    setTimeout(land, 310);
-    run.onfinish = run.oncancel = () => { if (run !== wipeRun) return; land(); wipeRun = null; svg.style.visibility = "hidden"; };
-  }
   /* ---------- moving between screens ----------
-     tab: slides a little toward the tab you tapped. push / pop: a page comes in from
-     the right and leaves the same way. up / down: practice opens out of the sheet on
-     the line. Puff and the sheet are the same thing on both screens, so they travel. */
+     Light on purpose: the new screen is there in the same frame as the tap, then settles
+     for a moment. Only opacity and a few pixels of transform, nothing is photographed,
+     nothing travels between screens, and a tap never waits. */
   const shown = (el) => (el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" ? el : null);
-  function actors() {
-    const running = ["running", "summary"].includes(document.body.dataset.cr), onday = $("#cr-onday:not([hidden])"), me = $("#page-user-center:not([hidden])");
-    const puff = running ? $(".pingu-stage .pingu-wrap") : onday ? $(".cr-onday-puff", onday) : me ? $(".cr-me-puff") : $("#page-profile:not([hidden]), #page-faq:not([hidden]), #page-auth:not([hidden]), .page-affirm-edit:not([hidden])") ? null : $("#screen").classList.contains("is-home") ? $(".pingu-stage .pingu-wrap") : $(".cr-puff-in");
-    const sheet = running ? prac?.paper : onday ? $(".cr-polaroid", onday) : $("#screen").classList.contains("calendar-open") ? $("#cal-grid .cr-on img") : $("#page-affirm-history:not([hidden])") ? [...document.querySelectorAll("#cr-deck .cr-line-card")].find((x) => !x.inert) : $("#screen").classList.contains("is-home") ? $(".cr-today .cr-sheet") : null;
-    return { puff: shown(puff), sheet: shown(sheet) };
+  const front = () => [...document.querySelectorAll("#cr-onday:not([hidden]), #screen .app-page:not([hidden]):not(#page-chat)")].map(shown).filter(Boolean).pop() || shown($("#screen.calendar-open #calendar-drawer")) || $("#stage");
+  let settling = null;
+  function settle(way) {
+    if (still() || document.hidden) return;
+    const el = front();
+    if (!el?.animate) return;
+    settling?.cancel();
+    // only a page of its own may slide; the others hold full-width scenes, which would show a gap at the side
+    const x = way === "push" && el.matches(".app-page, #cr-onday") ? "translateX(14px)" : "none";
+    settling = el.animate([{ opacity: 0.55, transform: x }, { opacity: 1, transform: "none" }], { duration: way === "push" ? 180 : 140, easing: "cubic-bezier(.2,.8,.3,1)" });
   }
-  let moving = null;
-  const root = document.documentElement;
-  function move(way, swap) {
-    if (still() || document.hidden) { swap(); return; }
-    if (!document.startViewTransition) {
-      swap();
-      const x = { push: 40, pop: -40, next: 24, prev: -24 }[way] || 0, y = { up: 40, down: -24 }[way] || 0;
-      $("#screen")?.animate?.([{ opacity: 0.2, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
-      return;
-    }
-    moving?.skipTransition();
-    const named = [];
-    const name = (cast) => { named.splice(0).forEach((el) => el.style.removeProperty("view-transition-name")); Object.entries(cast).forEach(([k, el]) => { if (el) { el.style.setProperty("view-transition-name", `cr-${k}`); named.push(el); } }); };
-    const travels = way === "up" || way === "down" || (["push", "pop"].includes(way) && $("#screen").classList.contains("calendar-open"));
-    const cast = () => { const a = actors(); if (!travels) delete a.sheet; return a; };
-    if (way !== "fade") name(cast());
-    root.dataset.go = way;
-    const vt = moving = document.startViewTransition(async () => {
-      swap();
-      await new Promise((r) => setTimeout(r, 40)); // pages finish drawing themselves just after they open
-      if (way !== "fade") name(cast());
-    });
-    vt.ready.catch(() => {});
-    vt.finished.finally(() => { named.forEach((el) => el.style.removeProperty("view-transition-name")); if (moving === vt) { moving = null; delete root.dataset.go; } });
-  }
-  // Buttons keep their own handlers: the tap is held for a frame so both screens can be photographed.
-  const TABS = ["icon-home", "icon-affirm", "icon-chat", "icon-diary", "cr-days"];
+  function move(way, swap) { swap(); settle(way); }
+  const TABS = "#icon-home, #icon-affirm, #icon-diary, #cr-days";
   const PUSH = "#icon-settings, .cr-gear, #goto-edit, #goto-profile, #goto-auth, #goto-faq";
   const POP = ".app-page .page-round-back:not(#diary-cancel)";
   function wireMoves() {
-    let passing = false;
-    document.addEventListener("pointerdown", () => moving?.skipTransition(), true); // never make a finger wait for a transition
-    const tabNow = () => { const s = $("#screen"); return s.classList.contains("calendar-open") ? 4 : !$("#page-diary")?.hidden ? 3 : !$("#page-affirm-history")?.hidden ? 1 : 0; };
     document.addEventListener("click", (e) => {
-      if (passing || !e.isTrusted) return;
-      let b = e.target.closest?.("button");
-      if (e.target === root) { // tapped while the last move was still playing: the page under the finger is the real target
-        b = document.elementFromPoint(e.clientX, e.clientY)?.closest("button");
-        if (b && !b.closest("#icon-rail") && !b.matches(`${PUSH}, ${POP}`)) { e.stopImmediatePropagation(); b.click(); return; }
-      }
+      const b = e.isTrusted && e.target.closest?.("button");
       if (!b) return;
-      let way = "";
-      const at = b.closest("#icon-rail") ? TABS.indexOf(b.id) : -1;
-      if (at >= 0) {
-        if (b.id === "icon-chat" || (b.classList.contains("is-active") && (b.id === "cr-days" || !$("#screen").classList.contains("calendar-open")))) return;
-        way = at > tabNow() ? "next" : "prev";
-      } else if (b.matches(PUSH)) way = "push";
-      else if (b.matches(POP)) way = "pop";
-      if (!way) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      move(way, () => { passing = true; try { b.click(); } finally { passing = false; } });
+      const way = b.matches(PUSH) ? "push" : b.matches(POP) ? "pop" : b.matches(TABS) && (!b.classList.contains("is-active") || (b.id !== "cr-days" && $("#screen.calendar-open"))) ? "tab" : "";
+      if (way) requestAnimationFrame(() => settle(way)); // after the button's own handler, before the next paint
     }, true);
     // drag in from the left edge to go back
     let x0 = null, y0 = 0, back = null;
@@ -1082,7 +1028,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) renderHome(); });
   }
 
-  window.PuffCrayon = { wipe, move, fit, sheet: makeSheet, home: renderHome, look, calendar: decorateCalendar, affirm: decorateAffirm, diary: decorateDiary, artFor, artOn, img: IMG, stickerToday: () => stickerOn(today()) };
+  window.PuffCrayon = { move, fit, sheet: makeSheet, home: renderHome, look, calendar: decorateCalendar, affirm: decorateAffirm, diary: decorateDiary, artFor, artOn, img: IMG, stickerToday: () => stickerOn(today()) };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
