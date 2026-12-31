@@ -79,14 +79,27 @@
         <receiver
             android:name=".AffirmWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_name">
+            android:label="@string/widget_line_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.shaygu.puff.ACTION_WIDGET_AFFIRM" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_affirm_info" />
+        </receiver>
+
+        <receiver
+            android:name=".CheckinWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_checkin_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_checkin_info" />
         </receiver>
 
         <provider

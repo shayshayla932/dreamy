@@ -1082,7 +1082,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) renderHome(); });
   }
 
-  window.PuffCrayon = { wipe, move, fit, sheet: makeSheet, home: renderHome, look, calendar: decorateCalendar, affirm: decorateAffirm, diary: decorateDiary, artFor, img: IMG, stickerToday: () => stickerOn(today()) };
+  window.PuffCrayon = { wipe, move, fit, sheet: makeSheet, home: renderHome, look, calendar: decorateCalendar, affirm: decorateAffirm, diary: decorateDiary, artFor, artOn, img: IMG, stickerToday: () => stickerOn(today()) };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

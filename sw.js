@@ -1,4 +1,4 @@
-const CACHE = "puff-v207";
+const CACHE = "puff-v208";
 const ASSETS = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const ASSETS = [
   "./puff-me.css",
   "./puff-crayon.js",
   "./puff-me.js",
+  "./puff-widget.js",
   "./assets/puff/puff.css",
   "./assets/puff/puff.js",
   "./assets/crayon/field.webp",

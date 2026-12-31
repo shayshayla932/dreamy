@@ -1609,6 +1609,7 @@
 
   /* ---------------- home-screen widget sync (Android) ---------------- */
   function syncWidget() {
+    window.PuffWidget?.sync(); // the full picture; the call below only keeps the oldest installed app working
     try {
       const N = window.AffirmNative;
       if (!N || typeof N.syncWidget !== "function") return;
@@ -1682,7 +1683,7 @@
     setSkyMode,
     skyMode,
     syncText: syncStatusText,
-    activity: () => { const { set } = activityDays(); return { streak: streak(set), days: set.size }; },
+    activity: () => { const { set } = activityDays(); return { streak: streak(set), days: set.size, set }; },
     reminder: { get: () => readJSON(REMINDER_KEY, null), set: scheduleReminder, off: cancelReminder, native: () => !!localNotifications() },
     config: PUFF_CONFIG,
   };

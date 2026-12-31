@@ -189,3 +189,11 @@ html:is([data-go="up"], [data-go="down"])::view-transition-new(root) { animation
 @supports (view-transition-name: x) { @media (prefers-reduced-motion: no-preference) { body.cr[data-cr="running"] .cr-paper { animation: none !important; } } }
 body.cr.theme-v2 .account-about-card :is(small, p, span) { color: var(--cr-ink-2) !important; font-size: 14px; }
 body.cr.theme-v2 .faq-page-lead { color: var(--cr-ink-2) !important; opacity: 1; }
+
+/* ---------- the sheet that adds home-screen widgets (puff-widget.js) ---------- */
+.pw-list { display: grid; gap: 22px; padding-bottom: 6px; }
+.pw-item img { display: block; width: 100%; height: auto; border-radius: 24px; box-shadow: 0 0 0 2px var(--cr-line); }
+.pw-item > div { display: flex; align-items: center; gap: 12px; padding: 12px 2px 0; }
+.pw-item .me-copy { flex: 1; min-width: 0; }
+.pw-add { flex: none; min-width: 76px; height: 46px; padding: 0 18px; border: 0; border-radius: 15px; background: var(--cr-well); color: var(--cr-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.pw-how { margin: 0; color: var(--cr-ink-2); font-size: 15px; line-height: 1.45; }

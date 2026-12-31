@@ -22,13 +22,34 @@ public class AffirmJsBridge {
   @JavascriptInterface
   public void syncToday(String day, int count) {
     AffirmStore.syncToday(activity, day, count);
-    AffirmWidgetProvider.updateAll(activity);
+    PuffWidgets.updateSoon(activity);
   }
 
   @JavascriptInterface
   public void syncWidget(String line, int streak) {
     AffirmStore.syncWidget(activity, line, streak);
-    AffirmWidgetProvider.updateAll(activity);
+    PuffWidgets.updateSoon(activity);
+  }
+
+  @JavascriptInterface
+  public void syncWidgetState(String json) {
+    AffirmStore.syncState(activity, json);
+    PuffWidgets.updateSoon(activity);
+  }
+
+  @JavascriptInterface
+  public boolean saveWidgetPuff(String face, String base64) {
+    return AffirmStore.savePuff(activity, face, base64);
+  }
+
+  @JavascriptInterface
+  public boolean canPinWidget() {
+    return PuffWidgets.canPin(activity);
+  }
+
+  @JavascriptInterface
+  public boolean pinWidget(String kind) {
+    return PuffWidgets.pin(activity, kind);
   }
 
   @JavascriptInterface

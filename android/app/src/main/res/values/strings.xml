@@ -1,14 +1,12 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Puff</string>
-    <string name="lite_app_name">Puff 快捷</string>
+    <string name="lite_app_name">Puff Quick</string>
     <string name="title_activity_main">Puff</string>
     <string name="package_name">com.shaygu.puff</string>
     <string name="custom_url_scheme">com.shaygu.puff</string>
-    <string name="widget_name">Puff 每日肯定语</string>
-    <string name="widget_description">在主屏幕看到今天的肯定语，点一下棉棉就能计数</string>
-    <string name="widget_puff_desc">点一下棉棉计数</string>
-    <string name="widget_label">今日肯定语</string>
-    <string name="widget_line_default">好事正在一件一件，朝我走来。</string>
-    <string name="widget_count_fmt">今日 %1$d 次 · 连续 %2$d 天</string>
+    <string name="widget_line_name">Today\'s line</string>
+    <string name="widget_line_description">Your affirmation on the home screen. Tap the drawing to color a stroke</string>
+    <string name="widget_checkin_name">Check in with Puff</string>
+    <string name="widget_checkin_description">Puff waits for you, with your streak and your week</string>
 </resources>

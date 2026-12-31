@@ -154,6 +154,7 @@
       <section class="me-group">
         ${row("door", c("appIcon"), `<span class="me-icons" role="radiogroup" aria-label="${esc(c("appIcon"))}">${["default", "squeeze", "line"].map((k) => { const on = $(`[data-app-icon="${k}"]`)?.getAttribute("aria-checked") === "true"; return `<button type="button" role="radio" class="cr-press" data-icon-is="${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-label="${esc(c("icons")[k])}"><img alt="" src="assets/app-icons/preview-${k}.png"></button>`; }).join("")}</span>`)}
         ${row("rainbow", c("bg"), `<span class="me-thumbs">${thumb("home")}${thumb("chat")}</span>`, "", "me-bg")}
+        ${window.PuffWidget?.row() || ""}
       </section>
       <div class="me-plus"></div>
       <h2>${esc(c("more"))}</h2>
