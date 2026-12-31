@@ -1413,9 +1413,11 @@ body.theme-v2 .chat-hero-center { justify-content: center; }
 body.puff-night .pz-sg-save.is-done { color: #9fd6bb; }
 .pz-sg-more { background: var(--pz-lilac-tint); color: var(--pz-ink); }
 
-body.theme-v2 .chat-composer { display: flex; flex-direction: column; gap: 8px; }
+/* styles.css sets align-items: flex-end for the old single-row composer; in a column that
+   right-aligns the rows and pushes the quick replies off the left edge, out of scroll reach */
+body.theme-v2 .chat-composer { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .pz-quick {
-  display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 0; scrollbar-width: none;
+  display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 0; scrollbar-width: none;
   transition: opacity 0.2s ease, max-height 0.25s ease; max-height: 48px;
 }
 .pz-quick::-webkit-scrollbar { display: none; }
@@ -1458,3 +1460,25 @@ body.theme-v2 .chat-input-shell { align-items: flex-end; }
 body.puff-night .pz-apple { background: #fff; color: #000; }
 .pz-apple:disabled { opacity: 0.5; }
 .pz-cf-actions .pz-btn svg[viewBox="0 0 24 24"] { background: none; padding: 0; width: 19px; height: 19px; }
+
+/* story page: empty "current" cards */
+body.theme-v2 .current-text .current-empty-hint {
+  margin: 0 0 14px;
+  color: var(--pz-ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+body.theme-v2 .current-text .current-empty-cta {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pz-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.puff-night .current-text .current-empty-cta { color: #1d1a2b; }
+body.theme-v2 .page-affirm .story-card.current-card .badge[hidden] { display: none !important; }
