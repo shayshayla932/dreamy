@@ -139,7 +139,6 @@
       celebrateDiaryTitle: "收到一份小确幸",
       celebrateDiarySub: "谢谢你愿意记下它，棉棉帮你好好收着。",
       celebrateOk: "好呀",
-      emptyDiaryCta: "写下第一篇",
       emptyChatCta: "登录 / 注册",
       statStreak: "连续天数",
       statDays: "练习天数",
@@ -246,7 +245,6 @@
       celebrateDiaryTitle: "A little joy, saved",
       celebrateDiarySub: "Thanks for writing it down. Puff will keep it safe.",
       celebrateOk: "Yay",
-      emptyDiaryCta: "Write your first entry",
       emptyChatCta: "Sign in / Sign up",
       statStreak: "Day streak",
       statDays: "Days practised",
@@ -523,11 +521,9 @@
   function lang() {
     const a = app();
     if (a) return a.getLocale() === "en" ? "en" : "zh";
-    try {
-      return localStorage.getItem("affirm-pingu-locale-v1") === "en" ? "en" : "zh";
-    } catch {
-      return "zh";
-    }
+    let saved = "";
+    try { saved = localStorage.getItem("affirm-pingu-locale-v1"); } catch {}
+    return saved === "en" || saved === "zh" ? saved : /^zh\b/i.test(navigator.language || "") ? "zh" : "en";
   }
   function isIOS() {
     try { return window.Capacitor?.getPlatform?.() === "ios"; } catch { return false; }
@@ -655,14 +651,7 @@
     art.className = "puff-empty-art";
     art.innerHTML = puffSVG({ eyes: kind === "chat" ? "auto" : "squeeze", face: kind === "diary" ? "glasses" : "none" });
     el.prepend(art);
-    if (kind === "diary") {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "pz-btn";
-      b.textContent = c("emptyDiaryCta");
-      b.addEventListener("click", () => document.getElementById("diary-add")?.click());
-      el.appendChild(b);
-    } else if (kind === "chat" && app() && !app().hasSession()) {
+    if (kind === "chat" && app() && !app().hasSession()) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "pz-btn";
@@ -957,7 +946,7 @@
     if (/^https?:/i.test(url)) { window.open(url, "_blank"); return; }
     const sheet = document.createElement("div");
     sheet.className = "pz-legal";
-    sheet.innerHTML = `<div class="pz-legal-bar"><button type="button" aria-label="close">✕</button></div><iframe src="${esc(url)}?lang=${lang()}" title="legal"></iframe>`;
+    sheet.innerHTML = `<div class="pz-legal-bar"><button type="button" aria-label="${esc(lang() === "en" ? "Close" : "关闭")}"><svg class="cr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"></path></svg></button></div><iframe src="${esc(url)}?lang=${lang()}" title="legal"></iframe>`;
     sheet.querySelector("button").addEventListener("click", () => { sheet.classList.add("is-leaving"); setTimeout(() => sheet.remove(), 220); });
     document.body.appendChild(sheet);
   }
@@ -1190,9 +1179,9 @@
     del.type = "button";
     del.className = "account-settings-row is-danger";
     del.id = "pz-delete-account";
-    del.innerHTML = `<span class="account-settings-row-icon">✕</span><span class="account-settings-row-copy"><strong>${esc(c("deleteAccount"))}</strong><small>${esc(c("deleteAccountSub"))}</small></span>`;
+    del.innerHTML = `<span class="account-settings-row-icon"></span><span class="account-settings-row-copy"><strong>${esc(c("deleteAccount"))}</strong><small>${esc(c("deleteAccountSub"))}</small></span>`;
     del.addEventListener("click", async () => {
-      if (!window.confirm(c("deleteConfirm"))) return;
+      if (!(await window.PuffMe.ask(c("deleteAccount"), c("deleteConfirm"), c("deleteAccount")))) return;
       try {
         await window.PuffCloud?.deleteAccount();
         toast(c("deleteDone"));

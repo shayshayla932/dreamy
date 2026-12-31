@@ -424,7 +424,7 @@ body.cr.theme-v2 :is(.page-diary, .page-affirm) .page-body { overflow: visible !
 
 /* ---------- affirm ---------- */
 body.cr.theme-v2 .page-affirm .page-header h1 { font-size: clamp(38px, 15.8vw, 62px) !important; white-space: nowrap; }
-html[lang="zh-CN"] body.cr.theme-v2 .page-affirm .page-header h1 { font-size: 44px !important; }
+html[lang="zh-CN"] body.cr.theme-v2 .page-affirm .page-header h1 { font-size: clamp(34px, 10.4vw, 44px) !important; }
 body.cr.theme-v2 #page-affirm-history .affirm-body { display: block; padding: 4px 0 calc(var(--cr-nav) + 32px) !important; }
 body.cr.theme-v2 .cr-card-robotic { display: none !important; }
 body.cr.theme-v2 #page-affirm-history .history-tag-chip { display: inline-flex; align-items: center; gap: 6px; }
@@ -993,3 +993,33 @@ body.cr.theme-v2 .screen.chat-open .chat-page.chat-sheet:not([hidden]) { opacity
 body.cr.theme-v2 #drawer-backdrop:not([hidden]) { transition-duration: 0.16s; }
 /* the page underneath must not show through while the calendar fades in */
 body.cr .screen.calendar-open #stage { visibility: hidden; }
+
+/* ---------- the corners people rarely see: first day, errors, messages ---------- */
+/* nothing written yet: the button has one long label and no second line */
+.cr-home.is-blank .cr-act[data-kind="robotic"].is-open .cr-act-copy { width: calc(100% - 88px); }
+.cr-home.is-blank .cr-act[data-kind="robotic"].is-open .cr-act-copy b { white-space: normal; font-size: 22px; line-height: 1; }
+body.cr.theme-v2 .diary-empty.puff-empty { padding: 34px 30px 20px !important; margin: 0; background: var(--cr-paper) !important; }
+body.cr .diary-empty .puff-empty-art { width: 132px; height: 132px; animation: none; }
+body.cr.theme-v2 .history-tag-add { display: flex; align-items: center; gap: 8px; }
+body.cr.theme-v2 .history-tag-add[hidden] { display: none; }
+body.cr.theme-v2 .history-tag-add input { flex: 1; min-width: 0; height: 48px !important; padding: 0 16px; border-radius: 16px !important; font-size: 16px; background: var(--cr-well) !important; color: var(--cr-ink) !important; }
+body.cr.theme-v2 :is(.history-tag-add-btn, .history-tag-add-cancel) { flex: none; height: 48px; padding: 0 16px; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; font: 700 15px/1 var(--cr-text); cursor: pointer; }
+body.cr.theme-v2 .history-tag-add-btn { background: var(--cr-cta) !important; color: var(--cr-cta-ink) !important; }
+body.cr.theme-v2 .history-tag-add-cancel { background: none !important; color: var(--cr-ink) !important; padding: 0 8px; }
+body.cr.theme-v2 #auth-status { margin: 10px 0 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--cr-ink-2) !important; }
+body.cr.theme-v2 #auth-status[data-tone="error"] { color: #c4182f !important; }
+body.cr.theme-v2.puff-night #auth-status[data-tone="error"] { color: #ffb3bd !important; }
+body.cr.theme-v2 .account-password-panel input { background: var(--cr-paper) !important; }
+/* messages sit above the buttons, never on top of them */
+body.cr.theme-v2 .ritual-toast { bottom: calc(var(--cr-nav) + 104px); width: max-content; max-width: calc(100% - 48px); box-sizing: border-box; padding: 13px 18px; border: 0; font-family: var(--cr-text); line-height: 1.35; text-align: center; z-index: 60; }
+body.cr.theme-v2 .ritual-toast.is-over-sheet { bottom: calc(max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 96px); }
+/* keep the night moon to the side of the title, and the title readable where they still meet */
+body.cr.theme-v2.puff-night #calendar-drawer[data-view], body.cr.puff-night .diary-sheet.app-page { background-size: auto 130% !important; background-position: 0 0 !important; }
+body.cr.puff-night :is(#calendar-drawer, .diary-sheet, .page-auth) :is(h1, h2) { text-shadow: 0 0 5px #2b2568, 0 0 12px #2b2568; }
+.stats-chart.is-blank { position: relative; }
+.stats-chart.is-blank > * { opacity: 0; }
+.stats-chart.is-blank::after { content: attr(data-blank); position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; text-align: center; font-size: 16px; line-height: 1.4; color: #5e5966; }
+body.cr .pz-legal-bar button { display: grid; place-items: center; padding: 0; }
+html[lang="zh-CN"] body.cr #calendar-drawer h2 { padding-top: 7px; }
+body.cr.theme-v2 .user-profile-avatar-pick { background: var(--cr-well) !important; border: 0 !important; border-radius: 18px !important; box-shadow: none !important; }
+body.cr.theme-v2 .user-profile-avatar-pick-hint { color: var(--cr-ink) !important; font-size: 15px; font-weight: 600; }

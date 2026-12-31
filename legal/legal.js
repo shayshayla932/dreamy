@@ -3,13 +3,15 @@
   var stored = null;
   try { stored = localStorage.getItem("affirm-pingu-locale-v1"); } catch (e) {}
   var param = new URLSearchParams(location.search).get("lang");
-  var browserLang = (navigator.language || "zh").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+  var browserLang = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
   var lang = param || stored || browserLang;
   if (lang !== "en") lang = "zh";
   function apply(l) {
     document.documentElement.lang = l === "en" ? "en" : "zh-CN";
     document.querySelectorAll("section[data-lang]").forEach(function (s) { s.hidden = s.getAttribute("data-lang") !== l; });
     document.querySelectorAll(".lang a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-l") === l); });
+    var b = document.querySelector(".back");
+    if (b) b.setAttribute("aria-label", l === "en" ? "Back" : "返回");
     var t = document.querySelector('section[data-lang="' + l + '"] h1');
     if (t) document.title = t.textContent + " · Puff";
   }

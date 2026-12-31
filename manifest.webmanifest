@@ -1,14 +1,14 @@
 {
   "name": "Puff",
   "short_name": "Puff",
-  "description": "棉棉陪你每天显化：肯定语练习、感恩日记与 AI 陪伴",
+  "description": "Say it, color it, believe it: one kind line a day with Puff",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FBF7F2",
-  "theme_color": "#FBF7F2",
-  "lang": "zh-CN",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "en",
   "icons": [
     {
       "src": "assets/icon-192.png",

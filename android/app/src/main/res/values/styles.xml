@@ -17,7 +17,10 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <!-- Puff on a plain sky while the app opens; the picture comes from scripts/crayon-art/splash.js -->
+        <item name="windowSplashScreenBackground">@color/splash_sky</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_puff</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 
     <style name="AppTheme.Lite" parent="Theme.AppCompat.DayNight.NoActionBar">

@@ -1,9 +1,12 @@
 # Configures the generated Capacitor iOS project for Puff:
 # - Sign in with Apple entitlement
 # - the home-screen widget extension in ios-widget/, sharing data through an App Group
+# - the launch screen picture
 # - display name, permission texts, export compliance
 # Runs on the macOS CI runner (needs the "xcodeproj" gem).
 require "xcodeproj"
+require "fileutils"
+require "json"
 
 root = File.expand_path("../ios/App", __dir__)
 project_path = File.join(root, "App.xcodeproj")
@@ -83,6 +86,16 @@ unless xml.include?("PuffViewController")
   abort("Main.storyboard has changed, connect PuffViewController by hand") if changed == xml
   File.write(board, changed)
 end
+
+# launch screen: Puff on the hill, by day or by night, in place of Capacitor's own picture
+splash = File.join(root, "App", "Assets.xcassets", "Splash.imageset")
+abort("Splash.imageset not found") unless Dir.exist?(splash)
+%w[splash splash-dark].each { |f| FileUtils.cp(File.join(repo, "scripts/ios-splash", "#{f}.jpg"), splash) }
+dark = [{ "appearance" => "luminosity", "value" => "dark" }]
+File.write(File.join(splash, "Contents.json"), JSON.pretty_generate(
+  "images" => [{ "idiom" => "universal", "filename" => "splash.jpg" }, { "idiom" => "universal", "filename" => "splash-dark.jpg", "appearances" => dark }],
+  "info" => { "author" => "xcode", "version" => 1 }
+))
 
 project.save
 puts "Configured #{project_path}"

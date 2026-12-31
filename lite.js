@@ -7,6 +7,24 @@
 
   let lastAffirmAt = 0;
 
+  const read = (key) => { try { return localStorage.getItem(key) || ""; } catch { return ""; } };
+  function dress() {
+    const saved = read("affirm-pingu-locale-v1");
+    const zh = saved ? saved === "zh" : /^zh\b/i.test(navigator.language || "");
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    document.title = zh ? "Puff 快捷" : "Puff Quick";
+    document.getElementById("lite-label").textContent = zh ? "今天的笔数" : "strokes today";
+    document.getElementById("lite-hint").textContent = zh ? "点一下棉棉，涂一笔" : "Tap Puff to color a stroke";
+    closeBtn.setAttribute("aria-label", zh ? "关闭" : "Close");
+    pinguBtn.setAttribute("aria-label", zh ? "涂一笔" : "Color a stroke");
+    // same day or night, same color and outfit as in the app
+    const mode = read("puff-sky-mode-v1");
+    document.body.classList.toggle("is-night", mode === "night" || (mode !== "day" && matchMedia("(prefers-color-scheme: dark)").matches));
+    let theme = {};
+    try { theme = JSON.parse(read("affirm-pingu-theme-v1") || "{}") || {}; } catch {}
+    document.getElementById("lite-art").innerHTML = window.Puff ? window.Puff.renderSVG({ color: theme.puffColor || "pink", ...(theme.puffWear || {}) }) : "";
+  }
+
   function todayKey(d = new Date()) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -135,9 +153,11 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       state = pullNativeIfNeeded(loadState());
+      dress();
       refresh();
     }
   });
 
+  dress();
   refresh();
 })();

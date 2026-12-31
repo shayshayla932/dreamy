@@ -250,7 +250,8 @@ ${piece(o.face, 'f')}${piece(o.back, 'f')}${piece(o.hold, 'f')}${paws(o.hold, gi
       el.breathe.className = 'pf-breathe' + (look.hold === 'pillow' ? ' slow' : '');
       var p = particleSVG(c, gid + 'c');
       pool.forEach(function (s) { s.el.innerHTML = p; });
-      el.tap.setAttribute('aria-label', mode === 'count' ? '点一下，计数加一并掉出棉花' : '点一下，棉棉随机做一个动作');
+      var en = document.documentElement.lang === 'en';
+      el.tap.setAttribute('aria-label', mode === 'count' ? (en ? 'Tap Puff to color a stroke' : '点一下，计数加一并掉出棉花') : (en ? 'Tap Puff to see a little move' : '点一下，棉棉随机做一个动作'));
     }
 
     function setActClass(name) {

@@ -59,7 +59,7 @@
 
   /* ---------- a sheet of paper that comes up from the bottom, for a short read or a small choice ---------- */
   let sheetNow = null;
-  function sheet(title, content) {
+  function sheet(title, content, onClose) {
     sheetNow?.close(true);
     const from = document.activeElement;
     const el = document.createElement("div");
@@ -80,6 +80,7 @@
       el.classList.remove("is-in", "is-drag");
       setTimeout(() => el.remove(), now === true || still() ? 0 : 200);
       if (from?.isConnected) from.focus({ preventScroll: true });
+      onClose?.();
     };
     const key = (e) => {
       if (e.key === "Escape") { close(); return; }
@@ -307,5 +308,20 @@
     const seek = () => { const x = $("#pz-uc-extra"); if (x) extra.observe(x, { childList: true }); return !!x; };
     if (!seek()) { const wait = new MutationObserver(() => { if (seek()) { wait.disconnect(); movePlus(); } }); wait.observe(body, { childList: true }); }
   }
-  window.PuffMe = { build, dress, sheet };
+  /* a yes-or-no question, in place of the system's own grey box */
+  function ask(title, text, yes) {
+    return new Promise((done) => {
+      const box = document.createElement("div");
+      box.innerHTML = `<p class="cr-ask-text"></p><div class="me-choices is-danger"><button type="button"></button><button type="button"></button></div>`;
+      const [go, stay] = $$("button", box);
+      $("p", box).textContent = text;
+      go.textContent = yes;
+      stay.textContent = lang() === "en" ? "Keep it" : "先不删";
+      let sure = false;
+      const paper = sheet(title, box, () => done(sure));
+      go.addEventListener("click", () => { sure = true; paper.close(); });
+      stay.addEventListener("click", () => paper.close());
+    });
+  }
+  window.PuffMe = { build, dress, sheet, ask };
 })();

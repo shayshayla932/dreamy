@@ -163,3 +163,5 @@ body.cr.theme-v2 .faq-page-lead { color: var(--cr-ink-2) !important; opacity: 1;
 .pw-item .me-copy { flex: 1; min-width: 0; }
 .pw-add { flex: none; min-width: 76px; height: 46px; padding: 0 18px; border: 0; border-radius: 15px; background: var(--cr-well); color: var(--cr-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .pw-how { margin: 0; color: var(--cr-ink-2); font-size: 15px; line-height: 1.45; }
+.cr-ask-text { margin: 0 0 18px; font-size: 17px; line-height: 1.45; color: var(--cr-ink-2); }
+.me-choices.is-danger button:first-child { background: #c4182f; color: #fff; }
