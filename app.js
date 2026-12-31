@@ -70,8 +70,8 @@
       back: "返回",
       languageHeading: "语言",
       buddyHeading: "首页形象",
-      appIconHeading: "App icon",
-      backgroundHeading: "Background",
+      appIconHeading: "应用图标",
+      backgroundHeading: "背景",
       homeBgHeading: "主页背景",
       chatBgHeading: "聊天背景",
       tapUpload: "点击上传图片",
@@ -391,6 +391,10 @@
       currentStory: "当前故事稿",
       currentRobotic: "当前机械 A 短句",
       editHistory: "修改历史",
+      storyCardEmpty: "还没有故事稿。写几句你想活成的样子，棉棉会替你好好收着。",
+      storyCardCta: "写下我的故事",
+      roboticCardEmpty: "还没有机械 A 短句。选一句简短、想反复对自己说的话。",
+      roboticCardCta: "写一句短句",
       historyEmpty: "还没有修改记录",
       historyFilterAll: "全部",
       tagMoney: "金钱",
@@ -882,6 +886,10 @@
       currentStory: "Current story",
       currentRobotic: "Current mantra",
       editHistory: "Past affirmations",
+      storyCardEmpty: "No story yet. Write a few lines about the life you're stepping into, and Puff will keep them safe.",
+      storyCardCta: "Write my story",
+      roboticCardEmpty: "No repetition line yet. Pick one short sentence you'd like to keep telling yourself.",
+      roboticCardCta: "Write a line",
       historyEmpty: "No edit history yet",
       historyFilterAll: "All",
       tagMoney: "Money",
@@ -4066,6 +4074,7 @@
     const key = todayKey();
     state.days[key] = (state.days[key] || 0) + 1;
     save(state);
+    if (state.days[key] === 1) window.PuffUI?.refreshStreak?.();
 
     if (ritualRun) {
       ritualRun.sessionCount = (ritualRun.sessionCount || 0) + 1;
@@ -4655,13 +4664,32 @@
     );
   }
 
-  function renderAffirmHistoryPage() {
-    els.historyCurrent.textContent = state.affirmation || "";
-    if (els.historyRobotic) {
-      els.historyRobotic.textContent = state.roboticAffirmation || DEFAULT_ROBOTIC;
+  // Shows the saved text, or a prompt with a "write" button when there is none yet.
+  function fillCurrentCard(el, text, kind) {
+    if (!el) return;
+    el.classList.toggle("is-empty", !text);
+    if (text) {
+      el.textContent = text;
+      return;
     }
-    const storyTags = assignTagsForText(state.affirmation || "", state.customTags);
-    const roboticTags = assignTagsForText(state.roboticAffirmation || "", state.customTags);
+    const hint = document.createElement("p");
+    hint.className = "current-empty-hint";
+    hint.textContent = t(kind === "robotic" ? "roboticCardEmpty" : "storyCardEmpty");
+    const cta = document.createElement("button");
+    cta.type = "button";
+    cta.className = "current-empty-cta";
+    cta.textContent = t(kind === "robotic" ? "roboticCardCta" : "storyCardCta");
+    cta.addEventListener("click", () => openEditPage("", kind));
+    el.replaceChildren(hint, cta);
+  }
+
+  function renderAffirmHistoryPage() {
+    const storyText = (state.affirmation || "").trim();
+    const roboticText = (state.roboticAffirmation || DEFAULT_ROBOTIC).trim();
+    fillCurrentCard(els.historyCurrent, storyText, "story");
+    fillCurrentCard(els.historyRobotic, roboticText, "robotic");
+    const storyTags = storyText ? assignTagsForText(storyText, state.customTags) : [];
+    const roboticTags = roboticText ? assignTagsForText(roboticText, state.customTags) : [];
     setOutlineBadge(els.historyStoryTag, storyTags[0]);
     setOutlineBadge(els.historyRoboticTag, roboticTags[0]);
     if (els.historyStoryMeta) {
@@ -8401,7 +8429,7 @@
   async function startSessionMusic() {
     const m = getMusicSettings();
     if (!m.provider || !musicPlaylistForProvider(m, m.provider)) {
-      showRitualToast(t("musicRitualHint"));
+      // Music is optional and its entry isn't on the home screen, so start the ritual quietly.
       return false;
     }
     if (m.provider === "spotify") {

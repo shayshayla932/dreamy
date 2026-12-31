@@ -1458,3 +1458,25 @@ body.theme-v2 .chat-input-shell { align-items: flex-end; }
 body.puff-night .pz-apple { background: #fff; color: #000; }
 .pz-apple:disabled { opacity: 0.5; }
 .pz-cf-actions .pz-btn svg[viewBox="0 0 24 24"] { background: none; padding: 0; width: 19px; height: 19px; }
+
+/* story page: empty "current" cards */
+body.theme-v2 .current-text .current-empty-hint {
+  margin: 0 0 14px;
+  color: var(--pz-ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+body.theme-v2 .current-text .current-empty-cta {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pz-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.puff-night .current-text .current-empty-cta { color: #1d1a2b; }
+body.theme-v2 .page-affirm .story-card.current-card .badge[hidden] { display: none !important; }

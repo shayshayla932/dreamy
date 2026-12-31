@@ -1,4 +1,4 @@
-const CACHE = "puff-v200";
+const CACHE = "puff-v201";
 const ASSETS = [
   "./",
   "./index.html",
