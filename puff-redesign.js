@@ -262,7 +262,7 @@
       remindNotifTitle: "Puff is thinking of you ☁️",
       remindNotifBody: "Take 3 minutes to sit with today's wish.",
       remindSaved: "Done — Puff will remind you at {t}",
-      hiMorning: "Good morning", hiNoon: "Good afternoon", hiAfternoon: "Good afternoon", hiEvening: "Good evening", hiNight: "Still up",
+      hiMorning: "Hey", hiNoon: "Hey", hiAfternoon: "Hey", hiEvening: "Hey", hiNight: "Still up",
       streakChip: "{n}-day streak",
       streakZero: "Start today",
     },
@@ -1016,24 +1016,25 @@
           <span class="pz-tier-name"><b>Puff ${esc(tierLabel(t))}</b><small>${esc(t === "plus" ? c("tierPlusDesc") : c("tierProDesc"))}</small></span>
           <span class="pz-plan-price"><b data-price="${t}"></b><small data-per="${t}"></small></span>
         </span>
-        <ul class="pz-tier-perks">${(t === "plus" ? c("tierPlusPerks") : c("tierProPerks")).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
       </button>`;
     el.innerHTML = `${skyMarkup()}
-      <div class="pz-pay-inner">
+      <div class="pz-pay-inner cr-pay">
         ${hard ? "" : `<button type="button" class="pz-pay-close" aria-label="close">✕</button>`}
         <div class="pz-pay-scroll">
           ${source === "limit" ? `<div class="pz-limit-banner">${esc(c("payLimitBanner", { n }))}</div>` : ""}
           <div class="pz-pay-hero">
+            <div class="cr-pay-scene cr-fd" aria-hidden="true"></div>
             <div class="pz-pay-art">${puffSVG({ eyes: "squeeze", hat: true })}</div>
             <h2 class="pz-title">${esc(c("payTitle"))}</h2>
             <p class="pz-sub">${esc(c("paySub"))}</p>
           </div>
+          <ul class="pz-perks" aria-live="polite"></ul>
+          <div class="pz-tiers">${tierCard("plus")}${tierCard("pro")}</div>
           <div class="pz-period" role="radiogroup">
             <button type="button" data-period="monthly">${esc(c("payMonthly"))}</button>
             <button type="button" data-period="quarterly">${esc(c("payQuarterly"))} <span class="pz-save" data-save-q></span></button>
             <button type="button" data-period="yearly">${esc(c("payYearly"))} <span class="pz-save" data-save></span></button>
           </div>
-          <div class="pz-tiers">${tierCard("plus")}${tierCard("pro")}</div>
           ${hard || !n ? "" : `<p class="pz-free-note">${esc(c("payFreeNote", { n }))}</p>`}
           <div class="pz-trial-row"><span>${esc(c("trialToggle", { n: PUFF_CONFIG.trialDays }))}</span><button type="button" class="pz-switch is-on" aria-pressed="true"></button></div>
         </div>
@@ -1050,8 +1051,14 @@
     function priceText(t) {
       return `${P[t][period]} ${period === "yearly" ? c("perYear") : period === "quarterly" ? c("perQuarter") : c("perMonth")}`;
     }
+    const PERK_ART = { plus: ["bird", "letter", "crayons"], pro: ["star", "bell", "mug"] };
+    let perksOf = "";
     function sync() {
-      el.querySelectorAll(".pz-tier").forEach((b) => b.classList.toggle("is-on", b.dataset.tier === tier));
+      el.querySelectorAll(".pz-tier").forEach((b) => { b.classList.toggle("is-on", b.dataset.tier === tier); b.setAttribute("aria-pressed", String(b.dataset.tier === tier)); });
+      if (perksOf !== tier) {
+        perksOf = tier;
+        el.querySelector(".pz-perks").innerHTML = c(tier === "plus" ? "tierPlusPerks" : "tierProPerks").map((p, i) => `<li style="--i:${i}"><img alt="" src="assets/crayon/st_${PERK_ART[tier][i] || "star"}.webp">${esc(p)}</li>`).join("");
+      }
       el.querySelectorAll("[data-period]").forEach((b) => b.classList.toggle("is-on", b.dataset.period === period));
       el.querySelectorAll("[data-price]").forEach((b) => (b.textContent = P[b.dataset.price][period]));
       el.querySelectorAll("[data-per]").forEach((b) => (b.textContent = period === "yearly" ? P[b.dataset.per].yearlyPerMonth : period === "quarterly" ? P[b.dataset.per].quarterlyPerMonth : c("perMonth")));
@@ -1221,103 +1228,52 @@
     sub.classList.toggle("is-out", left <= 0);
   }
 
-  /* ---------------- onboarding: a conversation that flows downward ---------------- */
+  /* ---------------- onboarding: one crayon page per question ---------------- */
+  const OB = {
+    en: {
+      hi: "Say it.\nColor it.\nBelieve it.", hiSub: "One kind line a day, colored in with Puff.", go: "Pick up a crayon",
+      name: "What should\nPuff call you?", hello: "Hello", helloSub: "my name is", nameOk: "That’s me",
+      want: (n) => `What do you want\nmore of, ${n}?`, wantHint: "Circle as many\nas you like", next: "Next",
+      wants: { love: "Love", career: "Career\n& money", self: "Confidence", calm: "Calm\n& sleep", health: "Health", path: "Direction" },
+      mood: "And lately,\nyou feel…", moodHint: "Circle the one\nthat’s closest",
+      words: "The life\nyou want", wordsHint: "Write it as if it’s already here", wordsOk: "Put it on paper",
+      remind: "When does\nPuff say hi?", times: ["Morning", "Sunset", "Night"], pickTime: "Pick an exact time", remindOk: "Remind me then",
+      first: "Your first line", firstHint: (n) => (n === 5 ? "Tap Puff five times" : n > 1 ? `${n} more` : n === 1 ? "One more" : "See? You’re already coloring"), firstOk: "Start my first day",
+      keep: "Keep your\npages safe", keepSub: "Sign in and your lines, journal and stickers are backed up, even if you switch phones.", back: "Back",
+    },
+    zh: {
+      hi: "说出来\n涂满它\n相信它", hiSub: "每天一句温柔的话，和棉棉一起涂满。", go: "拿起蜡笔",
+      name: "棉棉该\n怎么叫你？", hello: "你好", helloSub: "我叫", nameOk: "就叫这个",
+      want: (n) => `${n}，你想要\n多一点什么？`, wantHint: "喜欢的\n都可以圈起来", next: "下一步",
+      wants: { love: "爱", career: "事业\n与财富", self: "自信", calm: "平静\n与睡眠", health: "健康", path: "方向" },
+      mood: "最近的你\n更像……", moodHint: "圈出最像的\n那一个",
+      words: "你想要的\n生活", wordsHint: "就像它已经发生了一样去写", wordsOk: "写在纸上",
+      remind: "棉棉什么时候\n来找你？", times: ["早晨", "傍晚", "夜里"], pickTime: "选一个准确的时间", remindOk: "到时候提醒我",
+      first: "你的第一句", firstHint: (n) => (n === 5 ? "点五下棉棉" : n > 0 ? `还有 ${n} 下` : "看，已经开始上色了"), firstOk: "开始第一天",
+      keep: "把你的画\n收好", keepSub: "登录后，肯定语、日记和贴纸都会备份，换手机也不会丢。", back: "返回",
+    },
+  };
   const OPT_ART = { love: "heart", career: "door", self: "flower", calm: "moon", health: "orange", path: "path", anxious: "bell", lost: "balloon", hopeful: "star", steady: "leaf" };
+  const OPT_PAPER = { love: "#FFC1D6", career: "#FFE07A", self: "#CDEBB4", calm: "#D5C6FA", health: "#FFD0A0", path: "#BFE0FF", anxious: "#FFE07A", lost: "#FFC1D6", hopeful: "#BFE0FF", steady: "#CDEBB4" };
+  const CIRCLE = '<svg class="ob-circle cr-wx" viewBox="0 0 130 124" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M78,6 C30,0 6,30 8,66 C10,104 52,122 88,114 C122,106 128,66 118,38 C108,10 74,2 46,10"></path></svg>';
   function startOnboarding() {
     if ($(".pz-flow")) return;
     const prof = Object.assign({ intents: [], mood: "", words: "", name: "", remind: { hour: 21, minute: 0 } }, readJSON(PROFILE_KEY, {}));
+    const T = OB[lang()];
+    const nl = (x) => esc(x).replace(/\n/g, "<br>");
     const flow = document.createElement("div");
-    flow.className = "pz-flow pz-chatflow";
-    flow.innerHTML = `${skyMarkup()}
-      <div class="pz-cf-inner">
-        <header class="pz-cf-head"><span class="pz-cf-avatar">${puffSVG()}</span><span class="pz-cf-title"><b>${esc(lang() === "en" ? "Puff" : "棉棉")}</b><small>${esc(c("chatPuffSub") || "")}</small></span><button type="button" class="pz-skip">${esc(c("skip"))}</button></header>
-        <div class="pz-cf-thread" role="log" aria-live="polite"><div class="pz-cf-hero"><div class="pz-cf-hero-art"></div></div></div>
-        <div class="pz-cf-dock"></div>
-      </div>`;
-    fillSparkles(flow.querySelector(".puff-sparkles"), 9);
-    const thread = flow.querySelector(".pz-cf-thread");
-    const dock = flow.querySelector(".pz-cf-dock");
+    flow.className = "pz-flow ob";
+    flow.setAttribute("role", "dialog");
+    flow.setAttribute("aria-modal", "true");
+    flow.innerHTML = `<div class="ob-bg" aria-hidden="true"></div><div class="ob-puff"><button type="button" aria-label="Puff" tabindex="-1"></button></div><div class="ob-page"></div>
+      <button type="button" class="cr-round ob-back" aria-label="${esc(T.back)}"><svg class="cr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></button>
+      <button type="button" class="pz-skip ob-skip">${esc(c("skip"))}</button>`;
+    const page = flow.querySelector(".ob-page"), puff = flow.querySelector(".ob-puff button");
     const save = () => writeJSON(PROFILE_KEY, prof);
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    let hero = null;
-    let alive = true;
-
-    function scrollDown() {
-      requestAnimationFrame(() => thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" }));
-    }
-    async function puffSays(html, { delay } = {}) {
-      if (!alive) return;
-      const row = document.createElement("div");
-      row.className = "pz-cf-row puff";
-      row.innerHTML = `<span class="pz-cf-mini">${puffSVG({ eyes: "squeeze" })}</span><div class="pz-cf-bubble is-typing"><span class="pz-dots"><i></i><i></i><i></i></span></div>`;
-      thread.appendChild(row);
-      scrollDown();
-      const text = String(html).replace(/<[^>]+>/g, "");
-      await wait(delay != null ? delay : Math.min(1300, 420 + text.length * 18));
-      const bubble = row.querySelector(".pz-cf-bubble");
-      bubble.classList.remove("is-typing");
-      bubble.innerHTML = html;
-      row.querySelector(".pz-cf-mini").innerHTML = puffSVG();
-      scrollDown();
-      await wait(180);
-      return row;
-    }
-    function userSays(text) {
-      const row = document.createElement("div");
-      row.className = "pz-cf-row me";
-      row.innerHTML = `<div class="pz-cf-bubble">${esc(text)}</div>`;
-      thread.appendChild(row);
-      scrollDown();
-    }
-    function setDock(html) {
-      dock.classList.remove("is-in");
-      dock.innerHTML = html;
-      void dock.offsetWidth;
-      dock.classList.add("is-in");
-      return dock;
-    }
-    function clearDock() {
-      dock.classList.remove("is-in");
-      dock.innerHTML = "";
-    }
-    const askButtons = (buttons) => new Promise((resolve) => {
-      setDock(`<div class="pz-cf-actions">${buttons.map((b, i) => `<button type="button" class="${b.primary ? "pz-btn" : b.link ? "pz-link" : "pz-btn-2"}" data-i="${i}">${b.html || esc(b.label)}</button>`).join("")}</div>`);
-      dock.querySelectorAll("[data-i]").forEach((el) => el.addEventListener("click", () => {
-        const b = buttons[Number(el.dataset.i)];
-        clearDock();
-        resolve(b);
-      }));
-    });
-    const askText = ({ placeholder, multiline, value = "", chips = [] }) => new Promise((resolve) => {
-      setDock(`${chips.length ? `<div class="pz-cf-chips">${chips.map((x) => `<button type="button" class="pz-chip">${esc(x)}</button>`).join("")}</div>` : ""}
-        <div class="pz-cf-input">${multiline ? `<textarea rows="2" maxlength="300" placeholder="${esc(placeholder)}">${esc(value)}</textarea>` : `<input maxlength="24" placeholder="${esc(placeholder)}" value="${esc(value)}" autocomplete="nickname"/>`}<button type="button" class="pz-cf-send" aria-label="${esc(c("obSend"))}" disabled><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`);
-      const field = dock.querySelector("textarea, input");
-      const send = dock.querySelector(".pz-cf-send");
-      const sync = () => { send.disabled = !field.value.trim(); if (multiline) { field.style.height = "auto"; field.style.height = Math.min(140, field.scrollHeight) + "px"; } };
-      field.addEventListener("input", sync);
-      field.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && field.value.trim()) { e.preventDefault(); send.click(); } });
-      dock.querySelectorAll(".pz-chip").forEach((ch) => ch.addEventListener("click", () => {
-        const sep = lang() === "en" ? ". " : "，";
-        field.value = field.value.trim() ? `${field.value.trim().replace(/[，,.。]$/, "")}${sep}${ch.textContent}` : ch.textContent;
-        sync();
-        field.focus();
-      }));
-      send.addEventListener("click", () => { const v = field.value.trim(); clearDock(); resolve(v); });
-      sync();
-      setTimeout(() => field.focus({ preventScroll: true }), 250);
-    });
-    const askChoice = (list, { multi, current }) => new Promise((resolve) => {
-      let picked = multi ? [...(current || [])] : null;
-      setDock(`<div class="pz-cf-options ${multi ? "multi" : ""}">${list.map(([id, ic, title]) => `<button type="button" class="pz-cf-opt${multi && picked.includes(id) ? " is-on" : ""}" data-id="${id}"><span>${OPT_ART[id] ? `<img alt="" src="assets/crayon/st_${OPT_ART[id]}.webp">` : ic}</span>${esc(title)}</button>`).join("")}</div>${multi ? `<div class="pz-cf-actions"><button type="button" class="pz-btn" data-done ${picked.length ? "" : "disabled"}>${esc(c("obIntentDone"))}</button></div>` : ""}`);
-      dock.querySelectorAll(".pz-cf-opt").forEach((b) => b.addEventListener("click", () => {
-        const id = b.dataset.id;
-        if (!multi) { clearDock(); resolve(id); return; }
-        picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
-        b.classList.toggle("is-on");
-        dock.querySelector("[data-done]").disabled = !picked.length;
-      }));
-      if (multi) dock.querySelector("[data-done]").addEventListener("click", () => { clearDock(); resolve(picked); });
-    });
+    const wipe = (color, fn) => (window.PuffCrayon?.wipe ? window.PuffCrayon.wipe(color, fn) : fn());
+    let alive = true, at = "", mood = "", trail = [];
+    const setPuff = (eyes) => { if (mood !== (eyes || "open")) { mood = eyes || "open"; puff.innerHTML = puffSVG(eyes ? { eyes } : {}); } };
+    const words = () => { const A = AFFIRM[lang()]; prof.robotic = A.robotic[prof.intents[0]] || A.robotic.self; prof.story = prof.words.trim() ? A.story(prof.name.trim(), prof.words.trim()) : A.fallback; };
 
     function finish({ auth } = {}) {
       if (!alive) return;
@@ -1330,11 +1286,10 @@
         if (prof.robotic) a.setRobotic(prof.robotic);
         // onboarding answers feed the manifestation profile → AI personalisation
         const intents = c("intents").filter(([id]) => prof.intents.includes(id)).map((x) => x[2]);
-        const mood = (c("moods").find(([id]) => id === prof.mood) || [])[2];
-        const notesLine = [intents.length ? (lang() === "en" ? `Focus: ${intents.join(", ")}` : `想改变：${intents.join("、")}`) : "", mood ? (lang() === "en" ? `Lately: ${mood}` : `最近的状态：${mood}`) : ""].filter(Boolean).join("\n");
+        const feel = (c("moods").find(([id]) => id === prof.mood) || [])[2];
+        const notesLine = [intents.length ? (lang() === "en" ? `Focus: ${intents.join(", ")}` : `想改变：${intents.join("、")}`) : "", feel ? (lang() === "en" ? `Lately: ${feel}` : `最近的状态：${feel}`) : ""].filter(Boolean).join("\n");
         a.updateCoachProfile?.({ goal: prof.words || "", notes: notesLine, effectiveAffirms: prof.robotic || "" });
       }
-      if (hero) { try { hero.destroy(); } catch {} }
       syncWidget();
       flow.classList.add("is-leaving");
       setTimeout(() => { flow.remove(); setTimeout(enforceGate, 400); }, 380);
@@ -1343,7 +1298,7 @@
       else if (auth && a) a.openAuth(auth);
       else if (a) a.goHome();
     }
-    flow.querySelector(".pz-skip").addEventListener("click", () => {
+    flow.querySelector(".ob-skip").addEventListener("click", () => {
       if (!prof.robotic) {
         const A = AFFIRM[lang()];
         prof.robotic = A.robotic[prof.intents[0]] || A.robotic.self;
@@ -1352,83 +1307,123 @@
       finish({});
     });
 
-    async function run() {
-      const heroHost = thread.querySelector(".pz-cf-hero-art");
-      if (window.Puff && heroHost) hero = window.Puff.create(heroHost, { color: puffColor(), size: 150, background: false, autoPlay: true });
-      await wait(350);
-      await puffSays(esc(c("obHi1")), { delay: 600 });
-      await puffSays(esc(c("obHi2")));
-      const start = await askButtons([{ id: "go", label: c("obStart"), primary: true }, { id: "login", label: c("obHave"), link: true }]);
-      if (start.id === "login") { userSays(c("obHave")); await wait(250); finish({ auth: "login" }); return; }
-      userSays(c("obStart"));
-
-      await puffSays(esc(c("obAskName")));
-      prof.name = await askText({ placeholder: c("obNamePh"), value: prof.name });
-      userSays(prof.name); save();
-
-      await puffSays(esc(c("obAskIntent", { name: prof.name })));
-      prof.intents = await askChoice(c("intents"), { multi: true, current: prof.intents });
-      userSays(c("intents").filter(([id]) => prof.intents.includes(id)).map((x) => x[2]).join(lang() === "en" ? ", " : "、")); save();
-
-      await puffSays(esc(c("obAskMood")));
-      prof.mood = await askChoice(c("moods"), { multi: false });
-      userSays((c("moods").find(([id]) => id === prof.mood) || [])[2] || ""); save();
-      await puffSays(esc(c("obMoodReply")[prof.mood] || ""));
-
-      await puffSays(esc(c("obAskWords")));
-      const ex = c("wordsEx");
-      prof.words = await askText({ placeholder: c("obWordsPh"), multiline: true, value: prof.words, chips: prof.intents.slice(0, 3).map((k) => ex[k]).filter(Boolean) });
-      userSays(prof.words); save();
-      await puffSays(esc(c("obWordsReply")));
-
-      await puffSays(esc(c("obAskRemind")));
-      const hours = Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === prof.remind.hour ? "selected" : ""}>${String(h).padStart(2, "0")}</option>`).join("");
-      const mins = [0, 15, 30, 45].map((m) => `<option value="${m}" ${m === prof.remind.minute ? "selected" : ""}>${String(m).padStart(2, "0")}</option>`).join("");
-      const remind = await new Promise((resolve) => {
-        setDock(`<div class="pz-time pz-cf-time"><select data-k="hour" aria-label="hour">${hours}</select>:<select data-k="minute" aria-label="minute">${mins}</select></div><div class="pz-cf-actions"><button type="button" class="pz-btn" data-ok>${esc(c("obRemindOk"))}</button><button type="button" class="pz-link" data-no>${esc(c("obRemindNo"))}</button></div>`);
-        dock.querySelectorAll("select").forEach((s) => s.addEventListener("change", () => { prof.remind[s.dataset.k] = Number(s.value); }));
-        dock.querySelector("[data-ok]").addEventListener("click", () => { clearDock(); resolve(true); });
-        dock.querySelector("[data-no]").addEventListener("click", () => { clearDock(); resolve(false); });
-      });
-      const tStr = `${String(prof.remind.hour).padStart(2, "0")}:${String(prof.remind.minute).padStart(2, "0")}`;
-      userSays(remind ? c("obRemindYes", { t: tStr }) : c("obRemindSkip"));
-      save();
-      if (remind) scheduleReminder(prof.remind.hour, prof.remind.minute);
-
-      const building = await puffSays(`${esc(c("obBuilding"))}<ul class="pz-build-list">${c("build").map((t) => `<li><i>✓</i>${esc(t)}</li>`).join("")}</ul>`, { delay: 700 });
-      const lis = building ? building.querySelectorAll(".pz-build-list li") : [];
-      for (const li of lis) { await wait(650); li.classList.add("done"); }
-      await wait(400);
-
-      const A = AFFIRM[lang()];
-      prof.robotic = A.robotic[prof.intents[0]] || A.robotic.self;
-      prof.story = prof.words.trim() ? A.story(prof.name.trim(), prof.words.trim()) : A.fallback;
-      save();
-      await puffSays(esc(c("obReveal")));
-      const card = document.createElement("div");
-      card.className = "pz-cf-row card";
-      card.innerHTML = `<div class="pz-reveal"><small>${lang() === "en" ? "Your line" : "你的短句"}</small><blockquote>${esc(prof.robotic)}</blockquote><ul class="pz-reveal-list">${c("revealRitual").map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
-      thread.appendChild(card);
-      scrollDown();
-      await wait(500);
-      await askButtons([{ id: "keep", label: c("obKeep"), primary: true }]);
-      userSays(c("obKeep"));
-      await wait(300);
-      await new Promise((resolve) => openPaywall("onboarding", resolve));
-
-      await puffSays(esc(c("obAskAccount")));
-      const acc = await askButtons([
-        ...(appleAvailable() ? [{ id: "apple", html: `${APPLE_LOGO}<span>${esc(c("obApple"))}</span>`, primary: true }] : []),
-        { id: "google", html: `${GOOGLE_G}<span>${esc(c("obGoogle"))}</span>`, primary: !appleAvailable() },
-        { id: "register", label: c("obEmail") },
-        ...(isHard() ? [{ id: "login", label: c("obHave"), link: true }] : [{ id: "later", label: c("obLater"), link: true }]),
-      ]);
-      finish({ auth: acc.id === "later" ? null : acc.id });
+    const cta = (label, extra = "") => `<div class="ob-foot"><button type="button" class="pz-btn" data-next>${esc(label)}</button>${extra}</div>`;
+    const cards = (list, picked, titles) => list.map(([id, , title], i) => `<button type="button" class="ob-card${picked.includes(id) ? " is-on" : ""}" data-id="${id}" aria-pressed="${picked.includes(id)}" style="--bg:${OPT_PAPER[id]};--r:${[-2.5, 1.8, -1.2, 2.2, -1.8, 2.6][i % 6]}deg;--i:${i}"><span class="ob-paper"><img alt="" src="assets/crayon/${titles ? "art" : "st"}_${OPT_ART[id]}.webp"><b>${nl(titles?.[id] || title)}</b></span>${CIRCLE}</button>`).join("");
+    const next = () => page.querySelector("[data-next]");
+    const PAGES = {
+      hi: { wax: "#A9D8FF", html: () => `<h1>${nl(T.hi)}</h1><p class="ob-sub">${esc(T.hiSub)}</p>${cta(T.go, `<button type="button" class="ob-more" data-login>${esc(c("obHave"))}</button>`)}`,
+        on() { next().onclick = () => go("name"); page.querySelector("[data-login]").onclick = () => finish({ auth: "login" }); } },
+      name: { wax: "#FFC1D6", html: () => `<h1>${nl(T.name)}</h1><svg class="cr-doodle cr-wx ob-marks" viewBox="0 0 80 80" aria-hidden="true"><path pathLength="1" stroke="#1F47E6" stroke-width="8" d="M16,48 L36,14"></path><path pathLength="1" stroke="#1F47E6" stroke-width="8" d="M38,74 L70,50"></path></svg><label class="ob-tag"><span><b>${esc(T.hello)}</b>${esc(T.helloSub)}</span><input maxlength="24" autocomplete="nickname" enterkeyhint="done" aria-label="${esc(c("obNamePh"))}" placeholder="${esc(c("obNamePh"))}" value="${esc(prof.name)}"></label>${cta(T.nameOk)}`,
+        on() {
+          const f = page.querySelector("input"), sync = () => { next().disabled = !f.value.trim(); f.style.fontSize = `${Math.max(28, Math.min(64, 480 / Math.max(6, f.value.length)))}px`; };
+          f.oninput = sync; sync();
+          f.onkeydown = (e) => { if (e.key === "Enter" && f.value.trim()) { e.preventDefault(); next().click(); } };
+          next().onclick = () => { prof.name = f.value.trim(); f.blur(); save(); go("want"); };
+        } },
+      want: { wax: "#F2413B", html: () => `<h1>${nl(T.want(prof.name))}</h1><div class="ob-grid">${cards(c("intents"), prof.intents, T.wants)}</div><p class="cr-hand ob-hint">${esc(T.wantHint)}</p>${cta(T.next)}`,
+        on() {
+          const sync = () => { next().disabled = !prof.intents.length; setPuff(prof.intents.length ? "squeeze" : ""); };
+          page.querySelectorAll(".ob-card").forEach((b) => { b.onclick = () => {
+            const id = b.dataset.id, on = !prof.intents.includes(id);
+            prof.intents = on ? [...prof.intents, id] : prof.intents.filter((x) => x !== id);
+            b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); sync();
+          }; });
+          sync();
+          next().onclick = () => { save(); go("mood"); };
+        } },
+      mood: { wax: "#FFD84D", html: () => `<h1>${nl(T.mood)}</h1><div class="ob-grid ob-two">${cards(c("moods"), [prof.mood])}</div><p class="cr-hand ob-hint" aria-live="polite">${esc(prof.mood ? c("obMoodReply")[prof.mood] : T.moodHint)}</p>${cta(T.next)}`,
+        on() {
+          next().disabled = !prof.mood;
+          page.querySelectorAll(".ob-card").forEach((b) => { b.onclick = () => {
+            prof.mood = b.dataset.id;
+            page.querySelectorAll(".ob-card").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+            page.querySelector(".ob-hint").textContent = c("obMoodReply")[prof.mood] || "";
+            next().disabled = false;
+          }; });
+          next().onclick = () => { save(); go("words"); };
+        } },
+      words: { wax: "#8DB2FF", html: () => { const ex = c("wordsEx"); return `<h1>${nl(T.words)}</h1><div class="ob-sheet"><i class="cr-tape"></i><textarea maxlength="300" aria-label="${esc(T.words.replace(/\n/g, " "))}" placeholder="${esc(c("obWordsPh"))}">${esc(prof.words)}</textarea></div><p class="cr-hand ob-hint">${esc(T.wordsHint)}</p><div class="ob-ex">${prof.intents.slice(0, 3).map((k) => ex[k]).filter(Boolean).map((x) => `<button type="button" class="cr-prompt">${esc(x)}</button>`).join("")}</div>${cta(T.wordsOk)}`; },
+        on() {
+          const f = page.querySelector("textarea"), sync = () => { next().disabled = !f.value.trim(); };
+          f.oninput = sync; sync();
+          page.querySelectorAll(".cr-prompt").forEach((b) => { b.onclick = () => { const cur = f.value.trim().replace(/[，,.。]$/, ""); f.value = cur ? `${cur}${lang() === "en" ? ". " : "，"}${b.textContent}` : b.textContent; sync(); }; });
+          next().onclick = () => { prof.words = f.value.trim(); f.blur(); save(); go("remind"); };
+        } },
+      remind: { wax: "#A9D8FF", html: () => `<div class="ob-sky ob-sunset" aria-hidden="true"></div><div class="ob-sky ob-night" aria-hidden="true"></div><h1>${nl(T.remind)}</h1><label class="ob-clock"><b aria-hidden="true"></b><input type="time" aria-label="${esc(T.pickTime)}"></label><p class="cr-hand ob-hint">${esc(T.pickTime)}</p><div class="ob-times" role="group">${T.times.map((x, i) => `<button type="button" data-t="${i}">${esc(x)}</button>`).join("")}</div>${cta(T.remindOk, `<button type="button" class="ob-more" data-no>${esc(c("obRemindNo"))}</button>`)}`,
+        on() {
+          const f = page.querySelector("input"), face = page.querySelector(".ob-clock b"), AT = [[8, 0], [18, 30], [21, 30]];
+          const sync = () => {
+            const { hour: h, minute: m } = prof.remind, mm = String(m).padStart(2, "0"), part = h >= 5 && h < 15 ? 0 : h >= 15 && h < 20 ? 1 : 2;
+            f.value = `${String(h).padStart(2, "0")}:${mm}`;
+            face.innerHTML = lang() === "en" ? `${h % 12 || 12}:${mm}<small>${h < 12 ? "AM" : "PM"}</small>` : `${h}:${mm}`;
+            flow.dataset.part = part;
+            page.querySelectorAll("[data-t]").forEach((b, i) => { b.classList.toggle("is-on", i === part); b.setAttribute("aria-pressed", String(i === part)); });
+            setPuff(part === 1 ? "squeeze" : "");
+          };
+          f.onchange = () => { const [h, m] = f.value.split(":").map(Number); if (Number.isFinite(h) && Number.isFinite(m)) { prof.remind = { hour: h, minute: m }; sync(); } };
+          f.onclick = () => { try { f.showPicker?.(); } catch {} };
+          page.querySelectorAll("[data-t]").forEach((b) => { b.onclick = () => { const [hour, minute] = AT[Number(b.dataset.t)]; prof.remind = { hour, minute }; sync(); face.animate?.([{ transform: "scale(.86) rotate(-3deg)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" }); }; });
+          sync();
+          next().onclick = () => { save(); scheduleReminder(prof.remind.hour, prof.remind.minute); go("first"); };
+          page.querySelector("[data-no]").onclick = () => { save(); go("first"); };
+        } },
+      first: { wax: "#FFD84D", html: () => `<h1>${esc(T.first)}</h1><div class="cr-paper ob-first"><div class="cr-tape"></div><div class="cr-canvas"></div><div class="cr-caption">${esc(prof.robotic)}</div></div><p class="cr-hand ob-hint" aria-live="polite"></p>${cta(T.firstOk)}`,
+        before() { words(); save(); app()?.setRobotic?.(prof.robotic); },
+        on() {
+          const sheet = window.PuffCrayon?.sheet?.(page.querySelector(".cr-canvas")), art = window.PuffCrayon?.artFor?.(prof.robotic) || "flower";
+          let n = 0, last = 0;
+          const sync = () => {
+            sheet?.set(art, n);
+            page.querySelector(".ob-hint").textContent = T.firstHint(Math.max(0, 5 - n));
+            page.classList.toggle("is-ready", n >= 5);
+          };
+          const stroke = () => {
+            const now = Date.now();
+            if (n >= 33 || now - last < 130) return;
+            last = now; n += 1;
+            app()?.tap?.(); // these are real strokes, they are waiting on the home page
+            sync();
+            puff.animate?.([{ transform: "scale(1.12,.84)" }, { transform: "scale(.95,1.08)", offset: 0.45 }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+            setPuff(n >= 5 ? "squeeze" : "");
+          };
+          puff.onclick = stroke;
+          page.querySelector(".cr-paper").onclick = stroke;
+          const cap = page.querySelector(".cr-caption");
+          window.PuffCrayon?.fit?.(cap, 36, 16, cap.clientHeight);
+          sync();
+          next().onclick = () => { puff.onclick = null; openPaywall("onboarding", () => go("keep")); };
+        } },
+      keep: { wax: "#A9D8FF", html: () => `<h1>${nl(T.keep)}</h1><p class="ob-sub">${esc(T.keepSub)}</p><div class="ob-foot">${[
+          ...(appleAvailable() ? [["apple", `${APPLE_LOGO}<span>${esc(c("obApple"))}</span>`, 1]] : []),
+          ["google", `${GOOGLE_G}<span>${esc(c("obGoogle"))}</span>`, !appleAvailable()],
+          ["register", esc(c("obEmail"))],
+        ].map(([id, html, main]) => `<button type="button" class="${main ? "pz-btn" : "pz-btn-2"}" data-auth="${id}">${html}</button>`).join("")}<button type="button" class="ob-more" data-auth="${isHard() ? "login" : "later"}">${esc(c(isHard() ? "obHave" : "obLater"))}</button></div>`,
+        on() { page.querySelectorAll("[data-auth]").forEach((b) => { b.onclick = () => finish({ auth: b.dataset.auth === "later" ? null : b.dataset.auth }); }); } },
+    };
+    function show(id) {
+      if (!alive) return;
+      const P = PAGES[id];
+      at = id;
+      P.before?.();
+      puff.onclick = null;
+      delete flow.dataset.part;
+      flow.dataset.page = id;
+      page.className = "ob-page";
+      page.innerHTML = P.html();
+      page.scrollTop = 0;
+      setPuff(id === "keep" ? "squeeze" : "");
+      const h = page.querySelector("h1");
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+      flow.classList.toggle("is-first", !trail.length || id === "keep");
+      P.on();
     }
+    function go(id) { wipe(PAGES[id].wax, () => { trail.push(at); show(id); }); }
+    flow.querySelector(".ob-back").addEventListener("click", () => { const id = trail[trail.length - 1]; if (id) wipe(PAGES[id].wax, () => { trail.pop(); show(id); }); });
 
     document.body.appendChild(flow);
+    show("hi");
     requestAnimationFrame(() => flow.classList.add("is-in"));
-    run();
   }
 
   /* ---------------- manifestation profile page ---------------- */

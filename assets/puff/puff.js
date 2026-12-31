@@ -87,8 +87,8 @@
 </g>
 </g>
 <g class="pf-g-squeeze" display="${v.squeeze}">
-<path class="pf-ln" stroke="${c.eye}" d="M91,139 L107,148 L91,157"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M149,137 L133,146 L149,155"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M90,151 Q100,137 110,150"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M130,150 Q140,136 150,149"></path>
 </g>
 <g class="pf-g-sleep" display="${v.sleep}">
 <path class="pf-ln" stroke="${c.eye}" d="M90,146 Q100,157 110,147"></path>
