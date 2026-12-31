@@ -239,8 +239,10 @@ final class PuffWidgetArt {
     canvas.drawOval(new RectF(x + size * 0.1f, y + size * 0.79f, x + size * 0.92f, y + size * 0.93f), shadow);
     RectF box = new RectF(x, y, x + size, y + size);
     File dressed = AffirmStore.puffFile(context, s.face);
-    Bitmap own = dressed.exists() ? decodeFile(dressed, size) : null;
+    Bitmap own = dressed.exists() ? decodeFile(dressed, size * 4 / 3) : null;
     if (own != null) {
+      float margin = size / 6; // puff-widget.js leaves this much room around Puff for wings
+      box.inset(-margin, -margin);
       bitmapIn(own, box, null);
     } else {
       bitmapIn(asset("crayon/puff_pink.webp", size), box, null);

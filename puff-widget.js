@@ -92,20 +92,21 @@
   };
   async function portrait(look, face) {
     const box = document.createElement("div");
-    box.innerHTML = window.Puff.renderSVG({ ...look, hold: "none", blanket: false, eyes: face === "happy" ? "squeeze" : "auto", standalone: true });
+    box.innerHTML = window.Puff.renderSVG({ ...look, hold: look.hold === "pillow" ? "none" : look.hold, eyes: face === "happy" ? "squeeze" : "auto", standalone: true });
     const svg = box.firstElementChild;
     if (face === "asleep") {
       svg.querySelector(".pf-g-awake")?.setAttribute("display", "none");
       svg.querySelector(".pf-g-sleep")?.setAttribute("display", "inline");
     }
+    svg.setAttribute("viewBox", "-40 -40 320 320"); // room for wings; the native side knows this margin
     svg.querySelectorAll(".pf-z").forEach((z) => z.remove());
     for (const im of svg.querySelectorAll("image")) im.setAttribute("href", await asData(im.getAttribute("href")));
     const img = new Image();
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     await img.decode();
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 600;
-    canvas.getContext("2d").drawImage(img, 0, 0, 600, 600);
+    canvas.width = canvas.height = 720;
+    canvas.getContext("2d").drawImage(img, 0, 0, 720, 720);
     return canvas.toDataURL("image/png").split(",")[1];
   }
 

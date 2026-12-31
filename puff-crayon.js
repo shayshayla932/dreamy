@@ -569,7 +569,7 @@
   }
   function look(l) {
     const host = $(".cr-puff-in");
-    if (host && window.Puff) host.innerHTML = window.Puff.renderSVG({ ...l, hold: "none", blanket: false });
+    if (host && window.Puff) host.innerHTML = window.Puff.renderSVG({ ...l, bust: true });
     window.PuffMe?.dress(l);
   }
 
@@ -766,7 +766,7 @@
       <div class="cr-onday-body"><div class="cr-onday-row"><div class="cr-polaroid"><i class="cr-tape"></i><img alt="" src="${IMG(`${did ? "art" : "line"}_${art}`)}"><b>${br(said)}</b></div>
       ${n ? `<div class="cr-times"><b>${n}</b><span>${esc(c("timesSaid", n))}</span></div>` : ""}</div>
       <div class="cr-onday-notes">${notes.map((e) => `<p class="cr-sticky cr-hand"><i class="cr-tape"></i>${esc(e.text)}</p>`).join("")}</div></div>
-      <div class="cr-onday-puff" aria-hidden="true">${window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), hold: "none", blanket: false, ...(did ? { eyes: "squeeze" } : {}) }) : ""}</div>`;
+      <div class="cr-onday-puff" aria-hidden="true">${window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), bust: true, ...(did ? { eyes: "squeeze" } : {}) }) : ""}</div>`;
     page.hidden = false;
     const step = (by) => { const x = new Date(d); x.setDate(x.getDate() + by); openDay(keyOf(x)); page.classList.add(by < 0 ? "is-prev" : "is-next"); };
     page.classList.remove("is-prev", "is-next");
@@ -984,7 +984,7 @@
     new MutationObserver(() => {
       if (page.hidden) return;
       chosen = "";
-      $(".cr-own-puff", page).innerHTML = window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), hold: "none", blanket: false }) : "";
+      $(".cr-own-puff", page).innerHTML = window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), bust: true }) : "";
       kindOf();
       $(".edit-body", page).scrollTop = 0;
     }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
@@ -1042,7 +1042,7 @@
     new MutationObserver(() => {
       if (sheet.hidden) return;
       prompts.forEach((b, i) => { b.textContent = c("prompts")[i]; });
-      $(".cr-sheet-puff", sheet).innerHTML = window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), hold: "none", blanket: false }) : "";
+      $(".cr-sheet-puff", sheet).innerHTML = window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), bust: true }) : "";
     }).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
   }
   function decorateDiary() {

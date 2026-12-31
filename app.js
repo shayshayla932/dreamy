@@ -70,7 +70,6 @@
       back: "返回",
       languageHeading: "语言",
       buddyHeading: "首页形象",
-      appIconHeading: "应用图标",
       backgroundHeading: "背景",
       homeBgHeading: "主页背景",
       chatBgHeading: "聊天背景",
@@ -567,7 +566,6 @@
       back: "Back",
       languageHeading: "Language",
       buddyHeading: "Home character",
-      appIconHeading: "App icon",
       backgroundHeading: "Background",
       homeBgHeading: "Home background",
       chatBgHeading: "Chat background",
@@ -1488,8 +1486,6 @@
     pinguWrap: document.getElementById("pingu-wrap"),
     puffKitHost: document.getElementById("puff-kit-host"),
     puffCharacter: document.getElementById("puff-character"),
-    puffBlanketToggle: document.getElementById("puff-blanket-toggle"),
-    puffRandomize: document.getElementById("puff-randomize"),
     jumpFx: document.getElementById("jump-fx"),
     affirmPreview: document.getElementById("affirm-preview"),
     affirmInput: document.getElementById("affirm-input"),
@@ -1591,7 +1587,6 @@
     chatBgReset: document.getElementById("chat-bg-reset"),
     pinguUpload: document.getElementById("pingu-upload"),
     pinguPreview: document.getElementById("pingu-preview"),
-    pinguPresetGrid: document.getElementById("pingu-preset-grid"),
     localeZh: document.getElementById("locale-zh"),
     localeEn: document.getElementById("locale-en"),
     bgPhoto: document.querySelector(".bg-photo"),
@@ -2387,11 +2382,7 @@
       pinguPreset: DEFAULT_PINGU,
       pinguCustom: "",
       puffColor: "pink",
-      puffHat: false,
-      puffGlasses: false,
-      puffHeadphones: false,
-      puffHold: "none",
-      puffBlanket: false,
+      puffWear: { head: "none", face: "none", back: "none", hold: "none" },
       displayName: "",
       avatarLetter: "",
       avatarCustom: "",
@@ -2510,15 +2501,7 @@
               : base.pinguPreset,
       pinguCustom: typeof raw.pinguCustom === "string" ? raw.pinguCustom : "",
       puffColor: PUFF_COLORS.includes(raw.puffColor) ? raw.puffColor : base.puffColor,
-      puffHat: typeof raw.puffHat === "boolean" ? raw.puffHat : raw.puffHead === "hat",
-      puffGlasses: typeof raw.puffGlasses === "boolean" ? raw.puffGlasses : raw.puffHead === "glasses",
-      puffHeadphones: typeof raw.puffHeadphones === "boolean" ? raw.puffHeadphones : raw.puffHead === "headphones",
-      puffHold: ["none", "laptop", "pillow"].includes(raw.puffHold)
-        ? raw.puffHold
-        : ["none", "laptop", "pillow"].includes(raw.puffHand)
-          ? raw.puffHand
-          : base.puffHold,
-      puffBlanket: Boolean(raw.puffBlanket),
+      puffWear: normalizePuffWear(raw),
       displayName: typeof raw.displayName === "string" ? raw.displayName.slice(0, 24) : "",
       avatarLetter: typeof raw.avatarLetter === "string" ? raw.avatarLetter.slice(0, 1) : "",
       avatarCustom: typeof raw.avatarCustom === "string" ? raw.avatarCustom : "",
@@ -2629,15 +2612,41 @@
   let puffIdleTimer = 0;
   let puffScreenTimer = 0;
 
-  function puffLook(data = theme) {
-    return {
-      color: PUFF_COLORS.includes(data.puffColor) ? data.puffColor : "pink",
-      hat: Boolean(data.puffHat),
-      glasses: Boolean(data.puffGlasses),
-      headphones: Boolean(data.puffHeadphones),
-      blanket: Boolean(data.puffBlanket),
-      hold: ["none", "laptop", "pillow"].includes(data.puffHold) ? data.puffHold : "none",
+  // what Puff wears, one thing per place; older saves kept a switch for each thing
+  function normalizePuffWear(raw) {
+    const old = {
+      hat: typeof raw.puffHat === "boolean" ? raw.puffHat : raw.puffHead === "hat",
+      glasses: typeof raw.puffGlasses === "boolean" ? raw.puffGlasses : raw.puffHead === "glasses",
+      headphones: typeof raw.puffHeadphones === "boolean" ? raw.puffHeadphones : raw.puffHead === "headphones",
+      blanket: Boolean(raw.puffBlanket),
+      hold: raw.puffHold || raw.puffHand,
     };
+    const from = raw.puffWear && typeof raw.puffWear === "object" ? raw.puffWear : old;
+    const look = window.Puff?.normalize ? window.Puff.normalize(from) : from;
+    return { head: look.head || "none", face: look.face || "none", back: look.back || "none", hold: look.hold || "none" };
+  }
+
+  // the free things are for everyone; the holiday and fairy ones come with Plus
+  function canWear(id) {
+    const item = window.Puff?.ITEMS?.[id];
+    return !item || item[1] === "free" || Boolean(window.PuffUI?.plusActive?.());
+  }
+
+  // a saved Plus outfit stays saved after Plus ends, it is only not shown
+  function puffLook(data = theme) {
+    const look = { color: PUFF_COLORS.includes(data.puffColor) ? data.puffColor : "pink" };
+    Object.entries(data.puffWear || {}).forEach(([slot, id]) => { look[slot] = canWear(id) ? id : "none"; });
+    return look;
+  }
+
+  function setPuffLook(patch = {}) {
+    if (PUFF_COLORS.includes(patch.color)) theme.puffColor = patch.color;
+    const wear = { ...theme.puffWear };
+    (window.Puff?.SLOTS || []).forEach((slot) => { if (patch[slot] && canWear(patch[slot])) wear[slot] = patch[slot]; });
+    theme.puffWear = wear;
+    appearanceDraft = { ...appearanceDraft, puffColor: theme.puffColor, puffWear: wear };
+    saveTheme(theme);
+    applyPuffAppearance();
   }
 
   function schedulePuffIdle() {
@@ -2755,29 +2764,6 @@
     if (pinguPrev) {
       pinguPrev.style.backgroundImage = cssUrl(resolveThemeImage("pingu", appearanceDraft));
     }
-    syncPinguPresetButtons();
-  }
-
-  function syncPinguPresetButtons() {
-    const root = els.pinguPresetGrid;
-    if (!root) return;
-    root.querySelectorAll("[data-puff-color]").forEach((btn) => {
-      const on = btn.dataset.puffColor === appearanceDraft.puffColor;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    root.querySelectorAll("[data-puff-accessory]").forEach((btn) => {
-      const key = `puff${btn.dataset.puffAccessory[0].toUpperCase()}${btn.dataset.puffAccessory.slice(1)}`;
-      const on = Boolean(appearanceDraft[key]);
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    root.querySelectorAll("[data-puff-hold]").forEach((btn) => {
-      const on = btn.dataset.puffHold === appearanceDraft.puffHold;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    if (els.puffBlanketToggle) els.puffBlanketToggle.checked = Boolean(appearanceDraft.puffBlanket);
   }
 
   function selectPinguPreset(src) {
@@ -5457,6 +5443,7 @@
     if (user.id != null) ai.cloudUserId = user.id;
     ai.cloudTier = user.tier || "free";
     ai.cloudTierExpiresAt = user.tierExpiresAt || "";
+    applyPuffAppearance();
     ai.cloudDailyLimit = user.dailyLimit == null ? null : Number(user.dailyLimit);
     ai.cloudRemainingToday = user.remainingToday == null ? null : Number(user.remainingToday);
     ai.cloudHasGoogle = Boolean(user.hasGoogle);
@@ -5491,6 +5478,7 @@
     ai.cloudToken = "";
     ai.cloudUserId = null;
     ai.cloudTier = "free";
+    applyPuffAppearance();
     ai.cloudDailyLimit = null;
     ai.cloudRemainingToday = null;
     ai.cloudHasGoogle = false;
@@ -6285,7 +6273,6 @@
   const settingsDetailTitleKeys = {
     language: "languageHeading",
     buddy: "buddyHeading",
-    icon: "appIconHeading",
     background: "backgroundHeading",
     privacy: "privacyHeading",
   };
@@ -7453,44 +7440,6 @@
   }
   if (els.localeEn) {
     els.localeEn.addEventListener("click", () => saveLocale("en"));
-  }
-  if (els.pinguPresetGrid) {
-    els.pinguPresetGrid.addEventListener("click", (e) => {
-      const btn = e.target?.closest?.("[data-puff-color], [data-puff-accessory], [data-puff-hold]");
-      if (!btn) return;
-      if (btn.dataset.puffColor) appearanceDraft.puffColor = btn.dataset.puffColor;
-      if (btn.dataset.puffAccessory) {
-        const name = btn.dataset.puffAccessory;
-        const key = `puff${name[0].toUpperCase()}${name.slice(1)}`;
-        const nextOn = !appearanceDraft[key];
-        appearanceDraft[key] = nextOn;
-        if (nextOn && name === "headphones") appearanceDraft.puffHat = false;
-        if (nextOn && name === "hat") appearanceDraft.puffHeadphones = false;
-      }
-      if (btn.dataset.puffHold) appearanceDraft.puffHold = btn.dataset.puffHold;
-      syncAppearanceFields();
-      commitAppearance();
-    });
-  }
-  if (els.puffBlanketToggle) {
-    els.puffBlanketToggle.addEventListener("change", () => {
-      appearanceDraft.puffBlanket = els.puffBlanketToggle.checked;
-      commitAppearance();
-    });
-  }
-  if (els.puffRandomize) {
-    els.puffRandomize.addEventListener("click", () => {
-      const pick = (items) => items[Math.floor(Math.random() * items.length)];
-      appearanceDraft.puffColor = pick(PUFF_COLORS);
-      appearanceDraft.puffHat = Math.random() > 0.58;
-      appearanceDraft.puffGlasses = Math.random() > 0.68;
-      appearanceDraft.puffHeadphones = !appearanceDraft.puffHat && Math.random() > 0.62;
-      appearanceDraft.puffHold = pick(["none", "laptop", "pillow"]);
-      appearanceDraft.puffBlanket = Math.random() > 0.5;
-      syncAppearanceFields();
-      commitAppearance();
-      puffKit?.play("hop");
-    });
   }
   if (els.homeBgPreview) {
     els.homeBgPreview.addEventListener("click", () => {
@@ -9386,43 +9335,6 @@
     if (timeDirty) save(state);
   });
 
-  const appIconChoices = Array.from(document.querySelectorAll("[data-app-icon]"));
-  const appIconStatus = document.getElementById("app-icon-status");
-  const nativeIconApi = window.AffirmNative;
-  const setActiveAppIcon = (icon) => {
-    appIconChoices.forEach((button) => {
-      const active = button.dataset.appIcon === icon;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-checked", active ? "true" : "false");
-    });
-  };
-  let currentAppIcon = "default";
-  try {
-    currentAppIcon = nativeIconApi?.getAppIcon?.() || localStorage.getItem("affirm-pingu-app-icon") || "default";
-  } catch {
-    currentAppIcon = localStorage.getItem("affirm-pingu-app-icon") || "default";
-  }
-  setActiveAppIcon(currentAppIcon);
-  appIconChoices.forEach((button) => {
-    button.addEventListener("click", () => {
-      const nextIcon = button.dataset.appIcon || "default";
-      if (!nativeIconApi?.setAppIcon) {
-        localStorage.setItem("affirm-pingu-app-icon", nextIcon);
-        setActiveAppIcon(nextIcon);
-        if (appIconStatus) appIconStatus.textContent = "安装 Android App 后可切换主屏幕图标。";
-        return;
-      }
-      try {
-        nativeIconApi.setAppIcon(nextIcon);
-        localStorage.setItem("affirm-pingu-app-icon", nextIcon);
-        setActiveAppIcon(nextIcon);
-        if (appIconStatus) appIconStatus.textContent = "图标已更新，部分桌面可能需要几秒刷新。";
-      } catch {
-        if (appIconStatus) appIconStatus.textContent = "图标切换失败，请稍后重试。";
-      }
-    });
-  });
-
   window.PuffApp = {
     t: (k, v) => t(k, v),
     getLocale: () => locale,
@@ -9449,6 +9361,8 @@
     setRobotic: (text) => { if (text) { applyRoboticUpdate(String(text)); renderActiveBubble(); renderRitualBar(); } },
     getState: () => state,
     getPuffLook: () => puffLook(),
+    setPuffLook: (patch) => setPuffLook(patch),
+    canWear: (id) => canWear(id),
     tagsFor: (text) => classifyAffirmTags(text, state.customTags),
     tap: () => affirm(),
     startRitual: (kind) => startRitualSession(kind),

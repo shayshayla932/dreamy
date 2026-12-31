@@ -653,7 +653,7 @@
     const kind = el.dataset.puffEmpty || "";
     const art = document.createElement("div");
     art.className = "puff-empty-art";
-    art.innerHTML = puffSVG({ eyes: kind === "chat" ? "auto" : "squeeze", glasses: kind === "diary" });
+    art.innerHTML = puffSVG({ eyes: kind === "chat" ? "auto" : "squeeze", face: kind === "diary" ? "glasses" : "none" });
     el.prepend(art);
     if (kind === "diary") {
       const b = document.createElement("button");
@@ -1029,7 +1029,7 @@
           ${source === "limit" ? `<div class="pz-limit-banner">${esc(c("payLimitBanner", { n }))}</div>` : ""}
           <div class="pz-pay-hero">
             <div class="cr-pay-scene cr-fd" aria-hidden="true"></div>
-            <div class="pz-pay-art">${puffSVG({ eyes: "squeeze", hat: true })}</div>
+            <div class="pz-pay-art">${puffSVG(opts.look ? { ...opts.look, eyes: "squeeze" } : { eyes: "squeeze", head: "hat" })}</div>
             <h2 class="pz-title">${esc(c("payTitle"))}</h2>
             <p class="pz-sub">${esc(c("paySub"))}</p>
           </div>
@@ -1549,7 +1549,7 @@
         <div class="pz-stat"><b>${diaryCount}</b><span>${esc(c("statDiary"))}</span></div>
       </div>
       <button type="button" class="pz-plus-card" data-act="plus">
-        <span class="pz-plus-art">${puffSVG({ hat: true, eyes: "squeeze" })}</span>
+        <span class="pz-plus-art">${puffSVG({ head: "crown", back: "wings", eyes: "squeeze" })}</span>
         <span><strong>Puff ${tier === "free" ? "Plus" : esc(tierLabel(tier))}</strong><small>${esc(tier === "free" ? c("plusSubFree", { n: PUFF_CONFIG.freeDailyChats }) : c("plusSubActive", { tier: tierLabel(tier) }))}</small></span>
         <span class="pz-plus-go">${esc(tier === "free" ? c("upgrade") : tier === "plus" ? "Pro" : c("manage"))}</span>
       </button>
@@ -1666,6 +1666,7 @@
   window.PuffUI = {
     startOnboarding,
     openPaywall,
+    plusActive,
     promptSignIn,
     googleSignIn,
     attachSuggest,

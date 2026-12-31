@@ -4,7 +4,7 @@
 - `play-*.png`：Google Play 手机截图，1080×1920，中英各 6 张
 - `appstore-*.png`：App Store 6.9 英寸截图，1290×2796，中英各 6 张（App Store 只强制要求这一种尺寸，其余尺寸会自动缩放）
 - `feature-graphic-*.png`：Google Play 置顶大图，1024×500
-- 应用图标：`docs/store/icon-512-black.png`（与桌面图标一致，推荐）/ `icon-512-pink.png`；App Store 需要 1024×1024 无透明背景，用同款在 Xcode 里生成
+- 应用图标：只有一个，`docs/store/icon-512.png`（Google Play）和 `docs/store/icon-1024.png`（App Store，无透明背景）。画稿在 `scripts/crayon-art/icon.js`
 
 ---
 
