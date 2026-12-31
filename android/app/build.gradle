@@ -35,7 +35,7 @@ android {
             includeAndroidResources = true
             all {
                 // the Amazon store jar inside RevenueCat holds old bytecode that a desktop Java refuses to load
-                jvmArgs "-XX:-BytecodeVerificationRemote"
+                jvmArgs "-XX:+UnlockDiagnosticVMOptions", "-XX:-BytecodeVerificationRemote"
                 testLogging {
                     exceptionFormat = "full"
                 }
