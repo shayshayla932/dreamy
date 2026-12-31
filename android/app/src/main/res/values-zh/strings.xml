@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lite_app_name">Puff 快捷</string>
+    <string name="widget_line_name">Puff 今天的句子</string>
+    <string name="widget_line_description">在桌面上看到今天的肯定语，点一下画就能涂一笔</string>
+    <string name="widget_checkin_name">Puff 今天涂了吗</string>
+    <string name="widget_checkin_description">棉棉在桌面上等你，还能看到连续天数和这一周</string>
+</resources>

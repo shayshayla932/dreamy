@@ -195,6 +195,7 @@
         ${row("moon", c("sky"), seg("sky-is", ["auto", "day", "night"].map((k) => [k, ic(G[k]), c("skies")[k]]), ui().skyMode?.() || "auto", c("sky")))}
         ${row("bird", c("language"), seg("tongue", [["en", "English", ""], ["zh", "中文", ""]], lang(), c("language")))}
         ${row("rainbow", c("bg"), `<span class="me-thumbs">${thumb("home")}${thumb("chat")}</span>`, "", "me-bg")}
+        ${window.PuffWidget?.row() || ""}
       </section>
       <div class="me-plus"></div>
       <h2>${esc(c("more"))}</h2>

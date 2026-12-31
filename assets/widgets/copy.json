@@ -1,0 +1,44 @@
+{
+  "en": {
+    "checkin": {
+      "first": ["Color in\nyour first day", "One line, one stroke"],
+      "back": ["Puff saved\nyour spot", "Pick up any crayon"],
+      "morning": ["Today is\nstill blank", "Good morning. One line?"],
+      "day": ["Got a\nminute?", "One line, one stroke"],
+      "evening": ["Color before\nthe sun sets", "Puff kept you a crayon"],
+      "late": ["One line\nbefore bed?", "Say it softly, Puff is sleepy"],
+      "asleep": ["Puff\ndozed off", "Whisper one line"],
+      "started": ["{n} of 33\nstrokes", "{left} left, looking good"],
+      "noted": ["Today is\nin the book", "Want to color it in too?"],
+      "done": ["All\ncolored in", "See you tomorrow"],
+      "goodnight": ["All done,\nsleep well", "Puff kept today’s drawing"],
+      "milestone": ["{streak} days\ncolored in", "Puff counted every one"]
+    },
+    "day1": "day", "days": "days", "start": "start",
+    "week": ["S", "M", "T", "W", "T", "F", "S"],
+    "line": "I am already enough as I am",
+    "strokes0": "Tap to color", "strokes": "{n} of 33 strokes", "strokesAll": "All colored in", "saved": "One of your lines",
+    "next": "Show another line", "color": "Color one stroke", "streakLabel": "{streak}-day streak"
+  },
+  "zh": {
+    "checkin": {
+      "first": ["给第一天\n涂上颜色", "说一句，涂一笔"],
+      "back": ["棉棉给你\n留着位置", "随便拿起一支蜡笔"],
+      "morning": ["今天还是\n空白的", "早上好，说一句？"],
+      "day": ["有一分钟\n吗？", "说一句，涂一笔"],
+      "evening": ["天黑前\n涂一笔", "棉棉给你留了蜡笔"],
+      "late": ["睡前\n说一句？", "轻一点，棉棉困了"],
+      "asleep": ["棉棉\n睡着了", "小声说一句吧"],
+      "started": ["涂了\n{n} / 33 笔", "还有 {left} 笔，真好看"],
+      "noted": ["今天\n记下了", "要不要也涂上颜色？"],
+      "done": ["今天\n涂满了", "明天见"],
+      "goodnight": ["涂满了\n晚安", "棉棉收好了今天的画"],
+      "milestone": ["涂满了\n{streak} 天", "每一天棉棉都记得"]
+    },
+    "day1": "天", "days": "天", "start": "开始",
+    "week": ["日", "一", "二", "三", "四", "五", "六"],
+    "line": "我本来的样子，就已经足够好",
+    "strokes0": "点一下，涂一笔", "strokes": "{n} / 33 笔", "strokesAll": "涂满啦", "saved": "你的句子",
+    "next": "换一句", "color": "涂一笔", "streakLabel": "连续 {streak} 天"
+  }
+}

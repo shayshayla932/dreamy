@@ -29,6 +29,19 @@ android {
             }
         }
     }
+    // WidgetTest draws the home-screen widgets with their real pictures and fonts
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                // the Amazon store jar inside RevenueCat holds old bytecode that a desktop Java refuses to load
+                jvmArgs "-XX:+UnlockDiagnosticVMOptions", "-XX:-BytecodeVerificationRemote"
+                testLogging {
+                    exceptionFormat = "full"
+                }
+            }
+        }
+    }
     buildTypes {
         release {
             if (System.getenv("PUFF_KEYSTORE_PATH")) {
@@ -53,6 +66,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.robolectric:robolectric:4.16"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
