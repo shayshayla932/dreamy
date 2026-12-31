@@ -222,6 +222,7 @@
       sessionPause: "暂停",
       sessionResume: "继续",
       tapBuddyHint: "点一下棉棉就能计数",
+      sessionTapUnit: "次",
       statsMovedHint: "统计已移到日历页的「统计」标签。",
       profileTitle: "显化档案",
       profileIntro: "棉棉会根据这里的内容，为你定制练习和建议。随时可以改，聊天里提到的新细节也会自动补充进来。",
@@ -713,6 +714,7 @@
       sessionPause: "Pause",
       sessionResume: "Resume",
       tapBuddyHint: "Tap Puff to count",
+      sessionTapUnit: "taps",
       statsMovedHint: "Stats moved into the Calendar → Stats tab.",
       profileTitle: "Manifestation profile",
       profileIntro: "Puff uses this to personalise your practice. Edit anytime — chats can fill in details too.",
@@ -1720,7 +1722,7 @@
     taskProgressFill: document.getElementById("task-progress-fill"),
     taskIdleTimer: document.getElementById("task-idle-timer"),
     ritualSessionTitle: document.getElementById("ritual-session-title"),
-    ritualTapHint: document.getElementById("ritual-tap-hint"),
+    ritualTapCount: document.getElementById("ritual-tap-count"),
     taskSummaryTitle: document.getElementById("task-summary-title"),
     taskSummaryTimer: document.getElementById("task-summary-timer"),
     taskStepper: document.getElementById("task-stepper"),
@@ -4057,6 +4059,16 @@
     }, 550);
   }
 
+  function renderSessionTapCount({ pop = false } = {}) {
+    const el = els.ritualTapCount;
+    if (!el) return;
+    el.textContent = String(ritualRun?.sessionCount || 0);
+    el.classList.remove("is-pop");
+    if (!pop) return;
+    void el.offsetWidth;
+    el.classList.add("is-pop");
+  }
+
   function affirm() {
     if (isAnyPageOpen()) return;
     const now = Date.now();
@@ -4069,6 +4081,7 @@
 
     if (ritualRun) {
       ritualRun.sessionCount = (ritualRun.sessionCount || 0) + 1;
+      renderSessionTapCount({ pop: true });
       triggerJump({ silent: true });
       return;
     }
@@ -4509,7 +4522,6 @@
     if (els.ritualSessionTitle) {
       els.ritualSessionTitle.textContent = ritualRunningTitle(isRobotic ? "robotic" : "visual");
     }
-    if (els.ritualTapHint) els.ritualTapHint.hidden = isRobotic;
     if (els.ritualSessionMode) {
       els.ritualSessionMode.textContent = ritualRunningTitle(isRobotic ? "robotic" : "visual");
     }
@@ -4548,6 +4560,7 @@
       paused: false,
       timerId: window.setInterval(tickRitualSession, 1000),
     };
+    renderSessionTapCount();
     startSessionMusic().catch(() => {});
   }
 
