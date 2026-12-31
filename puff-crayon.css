@@ -665,7 +665,7 @@ body.cr :is(.pz-google, .pz-apple) { min-height: 56px; border: 0 !important; bor
 body.cr .pz-or { color: var(--cr-ink-2); }
 body.cr.theme-v2 .account-settings-profile, body.cr.theme-v2 .account-about-card { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 
-body.cr.theme-v2 .page-user-center[data-settings-view]:not([data-settings-view="privacy"]) .settings-detail-block :is(.appearance-heading, .settings-section-title):first-child { display: none; }
+body.cr.theme-v2 .page-user-center[data-settings-view] .settings-detail-block :is(.appearance-heading, .settings-section-title):first-child { display: none; }
 body.cr.theme-v2 #icon-chat { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: visible; }
 
 /* light paper and selected states keep dark ink at night */
@@ -757,3 +757,12 @@ body.cr.theme-v2 .account-settings-row-icon + * { margin-left: 12px; }
 body.cr .home-greeting.is-visible ~ .cr-home .cr-home-hint, body.cr:has(.home-greeting.is-visible) .cr-home-hint { visibility: hidden; }
 body.cr .pz-tier.is-on .pz-plan-tag { color: #fff !important; }
 @media (max-height: 740px) { body.cr #ritual-session #ritual-tap-counter { align-items: center !important; } }
+
+/* Me: once the page scrolls, the back button gets a strip of paper so rows do not run under it */
+body.cr.theme-v2 .page-user-center.cr-scrolled:not([data-settings-view]) .user-center-head { right: 0; bottom: auto; width: auto; height: calc(var(--cr-top) + 72px) !important; min-height: 0; background: var(--cr-paper) !important; border-bottom: 2px solid var(--cr-line) !important; }
+
+/* legal pages */
+body.cr .pz-legal { background: var(--cr-paper); }
+body.cr .pz-legal-bar button { width: 46px; height: 46px; border: 0; background: var(--cr-cta); color: var(--cr-cta-ink); }
+body.cr.theme-v2 .account-password-actions button { min-height: 46px; border: 0 !important; border-radius: 15px !important; background: var(--cr-well) !important; color: var(--cr-ink) !important; font-size: 16px; font-weight: 700; box-shadow: none !important; }
+body.cr.theme-v2 #account-password-save { background: var(--cr-cta) !important; color: var(--cr-cta-ink) !important; }

@@ -319,6 +319,8 @@
     chat?.insertAdjacentHTML("afterbegin", '<svg class="cr-puff-out" viewBox="0 0 88 66" aria-hidden="true"><path d="M20,60 C2,60 0,38 16,35 C12,18 28,12 34,18 C38,2 62,4 61,20 C76,16 82,30 75,37 C92,42 86,60 70,60 Z"></path><path class="cr-eyes" d="M37,37 v4 M53,37 v4"></path></svg><span class="cr-puff-in" aria-hidden="true"></span>');
     const gear = document.createElement("button");
     gear.type = "button";
+    const me = $("#page-user-center"), meBody = $(".user-center-body");
+    meBody?.addEventListener("scroll", () => me.classList.toggle("cr-scrolled", meBody.scrollTop > 60), { passive: true });
     gear.className = "cr-round cr-press cr-gear";
     gear.innerHTML = icon(ICON.settings);
     gear.addEventListener("click", () => app()?.openUserCenter?.());

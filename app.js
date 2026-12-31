@@ -1330,7 +1330,7 @@
     "账号与数据": "Account & Data", "Puff 用户": "Puff User", "账号设置": "Account settings",
     "修改密码": "Change password", "更新当前账号的登录密码": "Update the password for this account",
     "当前密码": "Current password", "新密码（至少 8 位）": "New password (8+ characters)", "确认新密码": "Confirm new password",
-    "保存密码": "Save password", "下载本机聊天记录": "Download local chat history", "导出为可阅读的文本文件": "Export as a readable text file",
+    "保存密码": "Save password", "取消": "Cancel", "下载本机聊天记录": "Download local chat history", "导出为可阅读的文本文件": "Export as a readable text file",
     "清除缓存": "Clear cache", "不会删除账号与本机记录": "Your account and local records will remain",
     "退出登录": "Sign out", "本机记录仍会保留": "Local records will remain", "版本 2.0.0": "Version 2.0.0",
     "专注于每日肯定、显化记录与陪伴式对话。": "Built for daily affirmations, manifestation journaling, and supportive conversations.",
