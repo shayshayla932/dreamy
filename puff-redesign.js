@@ -630,7 +630,7 @@
     const night = mode === "night" || (mode === "auto" && darkMQ && darkMQ.matches);
     document.body.classList.toggle("puff-night", !!night);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", night ? "#141729" : "#fbf7f2");
+    if (meta) meta.setAttribute("content", night ? "#1F1A47" : "#FFFFFF");
   }
   function setSkyMode(mode) {
     try {
@@ -690,9 +690,9 @@
     const wrap = document.createElement("div");
     wrap.className = "pz-celebrate";
     wrap.setAttribute("role", "dialog");
-    wrap.innerHTML = `<div class="pz-celebrate-card"><div class="pz-celebrate-art">${puffSVG({ eyes: "squeeze", hat: isRitual })}</div><h3>${esc(title)}</h3><p>${esc(sub)}</p><button type="button" class="pz-btn">${esc(c("celebrateOk"))}</button></div>`;
+    wrap.innerHTML = `<div class="pz-celebrate-card"><div class="pz-celebrate-art">${puffSVG({ eyes: "squeeze" })}</div><img class="cr-prize" alt="" src="${isRitual ? window.PuffCrayon?.stickerToday?.() || "assets/crayon/st_star.webp" : "assets/crayon/st_letter.webp"}"><h3>${esc(title)}</h3><p>${esc(sub)}</p><button type="button" class="pz-btn">${esc(c("celebrateOk"))}</button></div>`;
     const card = wrap.firstElementChild;
-    const colors = ["#f3b5c9", "#f1c46b", "#b9c6ef", "#9fd1b8", "#d9c8f2"];
+    const colors = ["#FF7FAE", "#FFD23F", "#2F55E8", "#5FA64A", "#F2413B"];
     for (let i = 0; i < 22; i++) {
       const p = document.createElement("i");
       p.className = "pz-confetti";
@@ -1222,6 +1222,7 @@
   }
 
   /* ---------------- onboarding: a conversation that flows downward ---------------- */
+  const OPT_ART = { love: "heart", career: "door", self: "flower", calm: "moon", health: "orange", path: "path", anxious: "bell", lost: "balloon", hopeful: "star", steady: "leaf" };
   function startOnboarding() {
     if ($(".pz-flow")) return;
     const prof = Object.assign({ intents: [], mood: "", words: "", name: "", remind: { hour: 21, minute: 0 } }, readJSON(PROFILE_KEY, {}));
@@ -1307,7 +1308,7 @@
     });
     const askChoice = (list, { multi, current }) => new Promise((resolve) => {
       let picked = multi ? [...(current || [])] : null;
-      setDock(`<div class="pz-cf-options ${multi ? "multi" : ""}">${list.map(([id, ic, title]) => `<button type="button" class="pz-cf-opt${multi && picked.includes(id) ? " is-on" : ""}" data-id="${id}"><span>${ic}</span>${esc(title)}</button>`).join("")}</div>${multi ? `<div class="pz-cf-actions"><button type="button" class="pz-btn" data-done ${picked.length ? "" : "disabled"}>${esc(c("obIntentDone"))}</button></div>` : ""}`);
+      setDock(`<div class="pz-cf-options ${multi ? "multi" : ""}">${list.map(([id, ic, title]) => `<button type="button" class="pz-cf-opt${multi && picked.includes(id) ? " is-on" : ""}" data-id="${id}"><span>${OPT_ART[id] ? `<img alt="" src="assets/crayon/st_${OPT_ART[id]}.webp">` : ic}</span>${esc(title)}</button>`).join("")}</div>${multi ? `<div class="pz-cf-actions"><button type="button" class="pz-btn" data-done ${picked.length ? "" : "disabled"}>${esc(c("obIntentDone"))}</button></div>` : ""}`);
       dock.querySelectorAll(".pz-cf-opt").forEach((b) => b.addEventListener("click", () => {
         const id = b.dataset.id;
         if (!multi) { clearDock(); resolve(id); return; }

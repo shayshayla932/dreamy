@@ -89,12 +89,12 @@
       greetingName: "你好呀，",
       greetingDiaryHint: "你今天还没有开始写你的感恩日记",
       greetingDiaryDone: "今天已经写下感恩了，真棒",
-      greetingCheckinA: "今天的打卡还没开始，展开每日任务来一轮？",
-      greetingCheckinB: "机械 A 和视觉化在等你，完成今日打卡吧。",
+      greetingCheckinA: "今天这页还空着，一起涂一张？",
+      greetingCheckinB: "我给你留了一支新蜡笔。",
       greetingCheckinPartial: "还差一步就完成今日打卡了，继续加油。",
       greetingDiaryA: "打卡完成啦，要不要写几句感恩日记？",
       greetingDiaryB: "今天的小确幸还没记录，感恩日记在等你。",
-      greetingAllA: "今天有什么想聊的吗？点水晶球找我。",
+      greetingAllA: "今天有什么想聊的吗？来找我坐坐。",
       greetingAllB: "你想要的一切，你已经拥有了。",
       greetingAllC: "你是最有钱的富婆，好好享受今天。",
       greetingAllD: "状态很好，想再显化一次就点我。",
@@ -182,8 +182,8 @@
       musicSpotifyDenied: "已取消 Spotify 授权",
       musicSaveHint: "关联后记得点「完成」保存",
       musicNeedHttps: "请用 http(s) 打开本页（不要用 file://），否则无法 OAuth 回跳",
-      yourNewStory: "你的新故事",
-      writeNewAffirm: "新建肯定语",
+      yourNewStory: "挑一句，练一练",
+      writeNewAffirm: "用你自己的话",
       editHint: "从空白开始写，当前肯定语不会预填在这里…",
       editHintEndstate: "让句子站在「已拥有」的终点。",
       editCategoryOptional: "分类（可选）",
@@ -191,15 +191,15 @@
       editPlaceholderStory: "从这里写下你的新故事…",
       discard: "放弃",
       save: "保存",
-      diaryTitle: "感恩日记",
+      diaryTitle: "今天有什么好事？",
       diaryAdd: "新建日记",
-      diaryNew: "写一条感恩",
+      diaryNew: "写一件好事",
       diaryPlaceholder: "今天想感谢什么？",
       diaryStylePlain: "纯白",
       diaryStyleLined: "横线纸",
       diaryEmpty: "这里还空空的。写下今天一件小小的好事，棉棉陪你收着。",
       diaryLead: "小事情，也值得被记住。",
-      navStoryShort: "故事",
+      navStoryShort: "肯定语",
       navDiaryShort: "日记",
       navMe: "我的",
       navChatShort: "棉棉",
@@ -586,12 +586,12 @@
       greetingName: "Hi there,",
       greetingDiaryHint: "You haven't started your gratitude journal today",
       greetingDiaryDone: "You already wrote gratitude today — nice",
-      greetingCheckinA: "You haven't checked in today — open daily tasks?",
-      greetingCheckinB: "Repetition and visualization are waiting for today's check-in.",
-      greetingCheckinPartial: "Almost done with today's check-in — one more step.",
-      greetingDiaryA: "Check-in done — want to write gratitude?",
+      greetingCheckinA: "Today's page is still blank. Color one with me?",
+      greetingCheckinB: "I saved you a fresh crayon.",
+      greetingCheckinPartial: "Halfway there. One more little thing?",
+      greetingDiaryA: "All colored in. Want to write one good thing?",
       greetingDiaryB: "Your gratitude journal is still empty today.",
-      greetingAllA: "Anything you want to talk about? Tap the crystal.",
+      greetingAllA: "Anything on your mind? Come sit with me.",
       greetingAllB: "Everything you want — you already have it.",
       greetingAllC: "You're the richest queen — enjoy today.",
       greetingAllD: "You're in a great flow — tap me to affirm again.",
@@ -678,8 +678,8 @@
       musicSpotifyDenied: "Spotify authorization cancelled",
       musicSaveHint: "Tap Done to save your link",
       musicNeedHttps: "Open this app via http(s), not file://, for OAuth redirect",
-      yourNewStory: "Your new story",
-      writeNewAffirm: "New affirmation",
+      yourNewStory: "Pick your line",
+      writeNewAffirm: "In your words",
       editHint: "Start blank — current text won't be prefilled…",
       editHintEndstate: "Write from the end state — as if you already have it.",
       editCategoryOptional: "Category (optional)",
@@ -687,15 +687,15 @@
       editPlaceholderStory: "Write your new story here…",
       discard: "Discard",
       save: "Save",
-      diaryTitle: "Gratitude journal",
+      diaryTitle: "What went well today?",
       diaryAdd: "New entry",
-      diaryNew: "Write gratitude",
+      diaryNew: "One good thing",
       diaryPlaceholder: "What are you grateful for today?",
       diaryStylePlain: "Plain",
       diaryStyleLined: "Lined",
       diaryEmpty: "Nothing here yet. Write down one small good thing from today — Puff will keep it safe.",
       diaryLead: "Little things, big love.",
-      navStoryShort: "Story",
+      navStoryShort: "Affirm",
       navDiaryShort: "Journal",
       navMe: "Me",
       navChatShort: "Puff",
@@ -2695,6 +2695,7 @@
       puffKit.set(look);
     }
     mountCalendarPuff(look);
+    window.PuffCrayon?.look?.(look);
   }
 
   function mountCalendarPuff(look = puffLook()) {
@@ -3907,6 +3908,7 @@
     if (els.totalCount) els.totalCount.textContent = String(total);
     refreshCalendarAiSummary();
     refreshStats();
+    window.PuffCrayon?.home?.();
   }
 
   function refreshCalendarAiSummary() {
@@ -4156,9 +4158,11 @@
             })
           : tf("calendarCellMeta", { date: key, duration: t("noEntry"), count: "" });
       cell.setAttribute("aria-label", cell.title);
+      cell.dataset.day = key;
 
       els.calGrid.appendChild(cell);
     }
+    window.PuffCrayon?.calendar?.();
   }
 
   function renderDayList() {
@@ -4387,6 +4391,7 @@
     if (els.btnStartVisual) {
       els.btnStartVisual.textContent = plan.visualDone ? t("restartVisual") : t("startVisual");
     }
+    window.PuffCrayon?.home?.();
   }
 
   function setRitualStage(on) {
@@ -4715,6 +4720,7 @@
     }
     renderHistoryTagBar();
     els.affirmHistoryList.innerHTML = "";
+    window.PuffCrayon?.affirm?.();
 
     const items = [...state.affirmHistory]
       .sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1))
@@ -4802,6 +4808,7 @@
       bindHistorySwipe(li);
       els.affirmHistoryList.appendChild(li);
     }
+    window.PuffCrayon?.affirm?.();
   }
 
   function bindHistorySwipe(item) {
@@ -7627,7 +7634,8 @@
   }
 
   function updateHomeGreeting() {
-    if (els.homeGreetingLine) els.homeGreetingLine.textContent = homeGreetingSubline();
+    // Leave the line alone while Puff is typing it, or the two texts mix.
+    if (els.homeGreetingLine && !els.homeGreeting?.classList.contains("is-visible")) els.homeGreetingLine.textContent = homeGreetingSubline();
     syncUserCenterProfile();
   }
 
@@ -7665,7 +7673,7 @@
   function showPuffGreeting() {
     if (!els.homeGreeting || isAnyPageOpen() || document.visibilityState !== "visible") return;
     updateHomeGreeting();
-    const greetingText = els.homeGreetingLine?.textContent || "";
+    const greetingText = homeGreetingSubline();
     window.clearTimeout(puffGreetingHideTimer);
     els.homeGreeting.hidden = false;
     requestAnimationFrame(() => {
@@ -8808,6 +8816,7 @@
       });
       root.appendChild(group);
     }
+    window.PuffCrayon?.diary?.();
   }
 
   function openDiaryPage() {
@@ -9439,6 +9448,12 @@
     setStory: (text) => { if (text) { applyAffirmationUpdate(String(text)); renderActiveBubble(); renderRitualBar(); } },
     setRobotic: (text) => { if (text) { applyRoboticUpdate(String(text)); renderActiveBubble(); renderRitualBar(); } },
     getState: () => state,
+    getPuffLook: () => puffLook(),
+    tagsFor: (text) => classifyAffirmTags(text, state.customTags),
+    tap: () => affirm(),
+    startRitual: (kind) => startRitualSession(kind),
+    cancelRitual: () => completeRitualSession({ cancelled: true }),
+    writeLine: (kind) => openEditPage("", kind),
     getAi: () => ai,
     cloudFetch: (path, opts) => cloudFetch(path, opts),
     setSession: (token, user) => {

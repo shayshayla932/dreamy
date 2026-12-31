@@ -1,4 +1,4 @@
-const CACHE = "puff-v201";
+const CACHE = "puff-v202";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,6 +17,22 @@ const ASSETS = [
   "./puff-theme.css",
   "./puff-redesign.js",
   "./puff-cloud.js",
+  "./puff-crayon.css",
+  "./puff-crayon.js",
+  "./assets/puff/puff.css",
+  "./assets/puff/puff.js",
+  "./assets/crayon/field.webp",
+  "./assets/crayon/grain.webp",
+  "./assets/crayon/puff_pink.webp",
+  "./assets/crayon/sc_blush.webp",
+  "./assets/crayon/sc_butter.webp",
+  "./assets/crayon/sc_dawn.webp",
+  "./assets/crayon/sc_dusk.webp",
+  "./assets/crayon/sc_garden.webp",
+  "./assets/crayon/sc_meadow.webp",
+  "./assets/crayon/sc_morning.webp",
+  "./assets/crayon/sc_night.webp",
+  "./assets/crayon/sc_window.webp",
   "./assets/puff/puff-default.png",
   "./manifest.webmanifest",
   "./coach/manifestation-coach.md",
@@ -43,6 +59,19 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  // Crayon art only changes together with CACHE, so serve it from the cache instead of downloading it on every visit.
+  if (new URL(req.url).pathname.includes("/assets/crayon/")) {
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }))
+    );
+    return;
+  }
   event.respondWith(
     fetch(req, { cache: "no-store" })
       .then((res) => {

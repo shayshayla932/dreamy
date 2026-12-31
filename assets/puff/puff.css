@@ -11,7 +11,7 @@
 .pf-deco{position:absolute}
 .pf-particles{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;transform:scale(var(--pf-k,1));pointer-events:none;z-index:1}
 .pf-fogl svg{display:block;width:100%;height:100%}
-.pf-g-squeeze{display:none}
+.pf-root .pf-g-squeeze{display:none}
 .pf-root.is-squeeze .pf-g-awake,.pf-root.is-squeeze .pf-g-sleep{display:none}
 .pf-root.is-squeeze .pf-g-squeeze{display:inline}
 
@@ -35,7 +35,7 @@
 .pf-hop.press .pf-patch{animation:pf-patch 2.6s ease 1}
 .pf-hop.press .pf-eyes{animation:pf-squint 2.6s ease 1}
 .pf-hop.press .pf-blushes{animation:pf-blushup 2.6s ease 1}
-.pf-ln{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.pf-ln{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .pf-mouth{fill:none;stroke-width:2.8;stroke-linecap:round}
 .pf-spec{fill:none;stroke-width:4.5;stroke-linecap:round}
 .pf-rim{fill:none;stroke-width:3;stroke-linecap:round}
@@ -47,8 +47,8 @@
 .pf-tube{fill:none;stroke-width:7.5;stroke-linecap:round}
 .s-a1{stop-color:#F7F8FB;stop-opacity:1}.s-a2{stop-color:#DCDEE6;stop-opacity:1}.s-a3{stop-color:#B3B6C5;stop-opacity:1}.s-d1{stop-color:#E4E6EC;stop-opacity:1}.s-d2{stop-color:#C0C3CF;stop-opacity:1}
 .pf-tube2{fill:none;stroke-width:4.5;stroke-linecap:round}
-.pf-fold{fill:none;stroke-width:2.4;stroke-linecap:round}
-.pf-rib{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.3}
+.pf-fold{fill:none;stroke-width:3.4;stroke-linecap:round}
+.pf-rib{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.55}
 .pf-z{font-family:Nunito,sans-serif;font-weight:900;font-size:20px;transform-box:fill-box;animation:pf-z 2.8s ease-in-out infinite;opacity:0}
 .pf-z2{animation-delay:1.4s;font-size:14px}
 .s-w7{stop-color:#FFFFFF;stop-opacity:.8}.s-w5{stop-color:#FFFFFF;stop-opacity:.5}.s-w0{stop-color:#FFFFFF;stop-opacity:0}

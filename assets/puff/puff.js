@@ -18,7 +18,7 @@
   function mix(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
 
   var THEMES = {
-    pink:   mix({ name: '粉色', g1: '#FFF1F6', g2: '#FFC6DA', g3: '#E7A2D2', eye: '#3B2533', hiO: 1, stage: '#FFEFF5', glow: 'rgba(255, 198, 218, 0.55)' }, IND),
+    pink:   mix({ name: '粉色', g1: '#FFF1F6', g2: '#FFC6DA', g3: '#E7A2D2', eye: '#4A0F2A', hiO: 1, stage: '#FFEFF5', glow: 'rgba(255, 198, 218, 0.55)' }, IND),
     white:  mix({ name: '白色', g1: '#FFFFFF', g2: '#F7F4EF', g3: '#D9D8EA', eye: '#2F2B35', hiO: 1, stage: '#EEEBE6', glow: 'rgba(217, 216, 234, 0.6)' }, IND),
     black:  mix({ name: '黑色', g1: '#6E6879', g2: '#3E3946', g3: '#24202B', eye: '#F7EDD2', hiO: 0.35, stage: '#E9E7F0', glow: 'rgba(140, 130, 170, 0.35)' }, GLD),
     blue:   mix({ name: '浅蓝', g1: '#F0FAFF', g2: '#C4E6F8', g3: '#A4C1F0', eye: '#22334B', hiO: 1, stage: '#EAF5FC', glow: 'rgba(164, 193, 240, 0.5)' }, APR),
@@ -64,170 +64,76 @@
     };
   }
 
-  function svgBody(c, gid, v) {
+  /* 蜡笔版（docs/design/crayon-style.md 第 8 节）：身体是一张蜡笔画，配件全部平涂。
+   * pf- 类名是动画挂钩，不能改名。 */
+  var ART = 'assets/crayon/puff_';
+  var FILL = {
+    pink: '#FFABC8', white: '#F6F1EC', black: '#47404F', blue: '#B5DCF9', green: '#AEDC82', orange: '#FFB86C', rose: '#F2558F'
+  };
+  function star4(x, y, s, fill) {
+    return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0,-3.5 L1,-1 L3.5,0 L1,1 L0,3.5 L-1,1 L-3.5,0 L-1,-1 Z" fill="' + fill + '"></path>';
+  }
+  function svgBody(c, gid, v, color) {
+    var body = FILL[color];
+    var paw = 'M48,176 C50,196 62,206 78,205 C88,204 92,196 88,190 C84,184 74,186 66,180 C60,176 56,170 52,168 Z';
+    var paw2 = 'M192,176 C190,196 178,206 162,205 C152,204 148,196 152,190 C156,184 166,186 174,180 C180,176 184,170 188,168 Z';
     return `
-<defs>
-<linearGradient id="${gid}b" gradientUnits="userSpaceOnUse" x1="50" y1="40" x2="190" y2="225"><stop offset="0" style="stop-color: ${c.g1}"></stop><stop offset="0.55" style="stop-color: ${c.g2}"></stop><stop offset="1" style="stop-color: ${c.g3}"></stop></linearGradient>
-<linearGradient id="${gid}a" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" style="stop-color: ${c.acc}"></stop><stop offset="1" style="stop-color: ${c.accD}"></stop></linearGradient>
-<linearGradient id="pfHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-w5"></stop><stop offset="0.7" class="s-w0"></stop></linearGradient>
-<radialGradient id="pfBall" cx="0.35" cy="0.3" r="0.7"><stop offset="0" class="s-w7"></stop><stop offset="1" class="s-w0"></stop></radialGradient>
-<filter id="pfS1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"></feGaussianBlur></filter>
-<filter id="pfS4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
-<filter id="pfS9" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
-</defs>
-<g filter="url(#pfS9)" opacity="0.35">
-<ellipse cx="120" cy="150" rx="88" ry="66" fill="${c.g2}"></ellipse>
-<circle cx="120" cy="84" r="38" fill="${c.g2}"></circle>
-</g>
-<ellipse cx="120" cy="152" rx="80" ry="60" fill="url(#${gid}b)"></ellipse>
-<circle class="pf-bump pf-d3" cx="120" cy="84" r="36" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d2" cx="80" cy="104" r="32" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d4" cx="160" cy="100" r="33" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d1" cx="54" cy="142" r="28" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d5" cx="186" cy="140" r="28" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d7" cx="66" cy="186" r="26" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d6" cx="174" cy="186" r="26" fill="url(#${gid}b)"></circle>
-<mask id="${gid}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-<ellipse cx="120" cy="152" rx="80" ry="60" fill="#FFFFFF"></ellipse>
-<circle class="pf-bump pf-d3" cx="120" cy="84" r="36" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d2" cx="80" cy="104" r="32" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d4" cx="160" cy="100" r="33" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d1" cx="54" cy="142" r="28" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d5" cx="186" cy="140" r="28" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d7" cx="66" cy="186" r="26" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d6" cx="174" cy="186" r="26" fill="#FFFFFF"></circle>
-</mask>
-<g mask="url(#${gid}m)">
-<ellipse cx="150" cy="262" rx="140" ry="84" fill="${c.g3}" opacity="0.45"></ellipse>
-<g opacity="${c.hiO}"><ellipse cx="96" cy="64" rx="70" ry="44" fill="#FFFFFF" opacity="0.32"></ellipse></g>
-</g>
-<g opacity="${c.hiO}">
-<path class="pf-spec" stroke="#FFFFFF" opacity="0.85" d="M86,72 Q97,58 114,54"></path>
-<circle cx="125" cy="53.5" r="2.4" fill="#FFFFFF" opacity="0.85"></circle>
-</g>
+<image class="pf-art" href="${ART}${color}.webp" width="240" height="240"></image>
 <ellipse class="pf-patch" cx="120" cy="152" rx="62" ry="42" fill="#FFFFFF"></ellipse>
 <g class="pf-g-awake" display="${v.awake}">
 <g class="pf-eyes">
-<g transform="translate(102 146)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="6.5" ry="8.5" fill="${c.eye}"></ellipse></g></g>
-<g transform="translate(138 146)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="6.5" ry="8.5" fill="${c.eye}"></ellipse></g></g>
+<g transform="translate(100 148)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="8" ry="11.5" fill="${c.eye}"></ellipse></g></g>
+<g transform="translate(140 146)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="8" ry="11.5" fill="${c.eye}"></ellipse></g></g>
 </g>
 </g>
 <g class="pf-g-squeeze" display="${v.squeeze}">
-<path class="pf-ln" stroke="${c.eye}" d="M95,140 L107,146 L95,152"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M145,140 L133,146 L145,152"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M91,139 L107,148 L91,157"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M149,137 L133,146 L149,155"></path>
 </g>
 <g class="pf-g-sleep" display="${v.sleep}">
-<path class="pf-ln" stroke="${c.eye}" d="M95,147 Q102,152.5 109,147"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M131,147 Q138,152.5 145,147"></path>
-<text x="178" y="80" class="pf-z" fill="#9A93A6">z</text>
-<text x="196" y="60" class="pf-z pf-z2" fill="#9A93A6">z</text>
+<path class="pf-ln" stroke="${c.eye}" d="M90,146 Q100,157 110,147"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M130,146 Q140,157 150,145"></path>
+<text x="178" y="80" class="pf-z" fill="currentColor">z</text>
+<text x="196" y="60" class="pf-z pf-z2" fill="currentColor">z</text>
 </g>
-<g class="pf-g-glasses" display="${v.glasses}">
-<g transform="translate(100 146) scale(1.28)">
-<path d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z" fill="#FFFFFF" opacity="0.28"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z"></path>
-<path class="pf-ln" stroke="#FFFFFF" opacity="0.8" d="M-9,-3 Q-8,-7 -4,-8"></path>
-</g>
-<g transform="translate(140 146) scale(1.28)">
-<path d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z" fill="#FFFFFF" opacity="0.28"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z"></path>
-<path class="pf-ln" stroke="#FFFFFF" opacity="0.8" d="M-9,-3 Q-8,-7 -4,-8"></path>
-</g>
-<path class="pf-ln" stroke="${c.eye}" d="M117.5,142 Q120,139.5 122.5,142"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M82.5,142 L66,136"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M157.5,142 L174,136"></path>
+<g class="pf-g-glasses" display="${v.glasses}" fill="none" stroke="#17141C" stroke-width="5" stroke-linecap="round">
+<circle cx="98" cy="148" r="21" fill="#FFFFFF" fill-opacity=".22"></circle><circle cx="142" cy="146" r="21" fill="#FFFFFF" fill-opacity=".22"></circle><path d="M119,144 Q121,141 122,144 M77,143 L62,137 M163,141 L178,135"></path>
 </g>
 <g class="pf-g-blanket" display="${v.blanket}">
-<ellipse cx="70" cy="170" rx="10" ry="34" fill="#1A1020" opacity="0.1" filter="url(#pfS4)"></ellipse>
-<ellipse cx="170" cy="170" rx="10" ry="34" fill="#1A1020" opacity="0.1" filter="url(#pfS4)"></ellipse>
-<path d="M50,120 Q38,124 30,150 Q22,190 30,226 Q78,236 124,228 Q110,204 92,190 Q66,170 50,120 Z" fill="${c.accS}"></path>
-<path d="M50,120 Q38,124 30,150 Q22,190 30,226 Q78,236 124,228 Q110,204 92,190 Q66,170 50,120 Z" fill="url(#pfHi)"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M44,140 Q40,180 52,222"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M62,160 Q64,196 84,226"></path>
-<path d="M190,120 Q202,124 210,150 Q218,190 210,226 Q162,236 116,228 Q130,204 148,190 Q174,170 190,120 Z" fill="${c.accS}"></path>
-<path d="M190,120 Q202,124 210,150 Q218,190 210,226 Q162,236 116,228 Q130,204 148,190 Q174,170 190,120 Z" fill="url(#pfHi)"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M196,140 Q200,180 188,222"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M178,160 Q176,196 156,226"></path>
-<path class="pf-fold" stroke="#FFFFFF" opacity="0.7" d="M148,191 Q174,170 189,123"></path>
-<path transform="translate(186 196) scale(1.3)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-<path transform="translate(164 214)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
+<path d="M46,116 Q30,126 24,156 Q18,192 28,224 Q80,234 126,226 Q104,204 88,186 Q64,160 46,116 Z" fill="#8DB2FF"></path>
+<path d="M194,116 Q210,126 216,156 Q222,192 212,224 Q162,234 114,226 Q136,204 152,186 Q176,160 194,116 Z" fill="#8DB2FF"></path>
+<path class="pf-fold" stroke="#2F55E8" d="M40,138 Q32,182 46,220 M58,158 Q62,194 86,222 M200,138 Q208,182 194,220 M182,158 Q178,194 154,222"></path>
+<path class="pf-fold" stroke="#FFFFFF" d="M50,124 Q68,162 92,186 M190,124 Q172,162 148,186"></path>
+${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
 </g>
 <g class="pf-g-laptop" display="${v.laptop}">
-<defs><radialGradient id="pfAlu" cx="0.3" cy="0.25" r="0.95"><stop offset="0" class="s-a1"></stop><stop offset="0.55" class="s-a2"></stop><stop offset="1" class="s-a3"></stop></radialGradient><linearGradient id="pfDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-d1"></stop><stop offset="1" class="s-d2"></stop></linearGradient></defs>
-<ellipse cx="124" cy="174" rx="50" ry="7" fill="#1A1020" opacity="0.18" filter="url(#pfS4)"></ellipse>
-<ellipse cx="120" cy="229" rx="72" ry="4" fill="#1A1020" opacity="0.16" filter="url(#pfS4)"></ellipse>
-<path d="M64,211 L176,211 L187,220 L53,220 Z" fill="url(#pfDeck)"></path>
-<path d="M53,220 L187,220 L187,223.5 Q187,226 184.5,226 L55.5,226 Q53,226 53,223.5 Z" fill="#A4A7B6"></path>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.8" d="M66,212 L174,212"></path>
-<rect x="78" y="208" width="84" height="5" rx="2" fill="#8E91A2"></rect>
-<rect x="76" y="166" width="88" height="46" rx="9" fill="#9EA1B1"></rect>
-<rect x="76" y="164" width="86" height="46" rx="9" fill="url(#pfAlu)"></rect>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.9" d="M84,165.5 L150,165.5"></path>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.7" d="M77.5,172 L77.5,196"></path>
-<ellipse cx="96" cy="176" rx="14" ry="5" transform="rotate(-18 96 176)" fill="#FFFFFF" opacity="0.55" filter="url(#pfS1)"></ellipse>
-<path transform="translate(119 187) scale(2.4)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-<path transform="translate(118.5 186.3) scale(1.2)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="#FFFFFF" opacity="0.45"></path>
+<path d="M70,164 Q70,158 76,158 H164 Q170,158 170,164 V210 H70 Z" fill="#17141C"></path>
+<path d="M76,164 H164 V206 H76 Z" fill="#EDEAF2"></path>
+<path d="M54,208 H186 L190,224 Q190,227 186,227 H54 Q50,227 50,224 Z" fill="#17141C"></path>
+<path class="pf-band2" stroke="#8D8796" d="M104,217 H136"></path>
+<path d="M120,199 C104,188 107,176 114,176 C118,176 120,179 120,182 C120,179 122,176 126,176 C133,176 136,188 120,199 Z" fill="#F2413B"></path>
 </g>
 <g class="pf-g-pillow" display="${v.pillow}">
 <g transform="rotate(-7 120 196)">
-<ellipse cx="120" cy="170" rx="52" ry="5" fill="#1A1020" opacity="0.12" filter="url(#pfS4)"></ellipse>
-<rect x="66" y="168" width="108" height="58" rx="26" fill="#FFF7EA"></rect>
-<rect x="66" y="168" width="108" height="58" rx="26" fill="url(#pfHi)"></rect>
-<path d="M126,186 A12,12 0 1 0 132,206 A10,10 0 1 1 126,186 Z" fill="${c.acc}"></path>
-<path transform="translate(148 184) scale(1.4)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-<path transform="translate(94 210)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
+<path d="M66,176 Q120,160 174,176 Q182,198 174,222 Q120,234 66,222 Q58,198 66,176 Z" fill="#FFF3B8"></path>
+<path class="pf-fold" stroke="#FFD23F" d="M74,184 Q120,172 166,184 M74,214 Q120,226 166,214"></path>
+<path d="M126,186 A12,12 0 1 0 132,206 A10,10 0 1 1 126,186 Z" fill="#2F55E8"></path>${star4(148, 190, 1.8, '#F2413B')}
 </g>
 </g>
 <g class="pf-g-hands" display="${v.hands}">
-<mask id="${gid}h" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-<path d="M48,176 C50,196 62,206 78,205 C88,204 92,196 88,190 C84,184 74,186 66,180 C60,176 56,170 52,168 Z" fill="#FFFFFF"></path>
-<path d="M192,176 C190,196 178,206 162,205 C152,204 148,196 152,190 C156,184 166,186 174,180 C180,176 184,170 188,168 Z" fill="#FFFFFF"></path>
-</mask>
-<path d="M48,176 C50,196 62,206 78,205 C88,204 92,196 88,190 C84,184 74,186 66,180 C60,176 56,170 52,168 Z" fill="url(#${gid}b)"></path>
-<path d="M192,176 C190,196 178,206 162,205 C152,204 148,196 152,190 C156,184 166,186 174,180 C180,176 184,170 188,168 Z" fill="url(#${gid}b)"></path>
-<g mask="url(#${gid}h)">
-<ellipse cx="150" cy="262" rx="140" ry="84" fill="${c.g3}" opacity="0.45"></ellipse>
-</g>
+<path d="${paw}" fill="${body}"></path><path d="${paw2}" fill="${body}"></path>
+<path class="pf-fold" stroke="#17141C" stroke-opacity=".28" d="M50,178 C52,194 62,204 78,203 M190,178 C188,194 178,204 162,203"></path>
 </g>
 <g class="pf-g-hat" display="${v.hat}">
-<ellipse cx="120" cy="115" rx="54" ry="7" fill="#1A1020" opacity="0.14" filter="url(#pfS4)"></ellipse>
-<g transform="rotate(-6 120 90)">
-<circle cx="131" cy="36" r="12" fill="#FFF8EC"></circle>
-<circle cx="131" cy="36" r="12" fill="url(#pfBall)"></circle>
-<path d="M70,108 C66,58 92,42 120,42 C148,42 174,58 170,106 Z" fill="url(#${gid}a)"></path>
-<ellipse cx="102" cy="62" rx="16" ry="8" transform="rotate(-20 102 62)" fill="#FFFFFF" opacity="0.45" filter="url(#pfS4)"></ellipse>
-<path class="pf-rib" stroke="#FFFFFF" d="M98,48 Q92,76 94,102"></path>
-<path class="pf-rib" stroke="#FFFFFF" d="M120,43 L120,100"></path>
-<path class="pf-rib" stroke="#FFFFFF" d="M142,48 Q148,76 146,102"></path>
-<path d="M64,101 Q120,86 176,99 Q179,108 176,117 Q120,104 64,121 Q61,111 64,101 Z" fill="${c.accD}"></path>
-<path d="M64,101 Q120,86 176,99 Q179,108 176,117 Q120,104 64,121 Q61,111 64,101 Z" fill="url(#pfHi)"></path>
-</g>
+<circle cx="131" cy="30" r="14" fill="#FFD23F"></circle>
+<path d="M86,88 C84,28 176,26 176,86 Z" fill="#2F55E8"></path>
+<path class="pf-rib" stroke="#FFFFFF" d="M112,46 Q106,62 107,76 M132,41 V74 M152,46 Q158,62 157,76"></path>
+<path d="M80,78 C104,68 158,66 182,76 L184,94 C158,84 104,86 82,97 Z" fill="#8DB2FF"></path>
 </g>
 <g class="pf-g-headphones" display="${v.headphones}">
-<defs><radialGradient id="${gid}Pearl" cx="0.35" cy="0.3" r="0.85"><stop offset="0" class="s-p1"></stop><stop offset="0.55" class="s-p3"></stop><stop offset="1" class="s-p2"></stop></radialGradient><linearGradient id="${gid}Shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-p3"></stop><stop offset="1" class="s-p4"></stop></linearGradient></defs>
-<path class="pf-tube" stroke="#1A1020" opacity="0.12" filter="url(#pfS1)" d="M46,126 C40,86 72,50 120,48 C168,50 200,86 194,126"></path>
-<path class="pf-tube" stroke="#B9BAC8" d="M44,120 C38,80 70,44 120,42 C170,44 202,80 196,120"></path>
-<path class="pf-tube2" stroke="#ECECF2" d="M44,119 C38,79 70,43 120,41 C170,43 202,79 196,119"></path>
-<path class="pf-band2" stroke="#FFFFFF" d="M52,92 C62,64 86,47 120,43"></path>
-<rect x="39" y="110" width="7" height="14" rx="3.5" fill="url(#${gid}Shell)"></rect>
-<rect x="194" y="110" width="7" height="14" rx="3.5" fill="url(#${gid}Shell)"></rect>
-<ellipse cx="50" cy="146" rx="14" ry="20" fill="#1A1020" opacity="0.2" filter="url(#pfS4)"></ellipse>
-<ellipse cx="190" cy="146" rx="14" ry="20" fill="#1A1020" opacity="0.2" filter="url(#pfS4)"></ellipse>
-<ellipse cx="52" cy="140" rx="6.5" ry="18" fill="${c.accSD}"></ellipse>
-<ellipse cx="54" cy="139" rx="4.5" ry="15.5" fill="${c.accS}"></ellipse>
-<ellipse cx="37" cy="141" rx="14" ry="21" fill="url(#${gid}Shell)"></ellipse>
-<ellipse cx="42" cy="140" rx="14" ry="20.5" fill="url(#${gid}Pearl)"></ellipse>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.95" d="M31,128 Q34,121 40,120"></path>
-<ellipse class="pf-ring" cx="42" cy="140" rx="9.5" ry="15" stroke="${c.acc}" opacity="0.5"></ellipse>
-<ellipse cx="37" cy="131" rx="3.4" ry="5" transform="rotate(-15 37 131)" fill="#FFFFFF" opacity="0.95"></ellipse>
-<circle cx="40" cy="154" r="1.8" fill="${c.accD}"></circle>
-<ellipse cx="188" cy="140" rx="6.5" ry="18" fill="${c.accSD}"></ellipse>
-<ellipse cx="186" cy="139" rx="4.5" ry="15.5" fill="${c.accS}"></ellipse>
-<ellipse cx="203" cy="141" rx="14" ry="21" fill="url(#${gid}Shell)"></ellipse>
-<ellipse cx="198" cy="140" rx="14" ry="20.5" fill="url(#${gid}Pearl)"></ellipse>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.95" d="M187,128 Q190,121 196,120"></path>
-<ellipse class="pf-ring" cx="198" cy="140" rx="9.5" ry="15" stroke="${c.acc}" opacity="0.5"></ellipse>
-<ellipse cx="193" cy="131" rx="3.4" ry="5" transform="rotate(-15 193 131)" fill="#FFFFFF" opacity="0.95"></ellipse>
+<path class="pf-tube" stroke="#17141C" d="M38,134 C34,82 70,42 122,42 C172,42 210,80 206,130"></path>
+<ellipse cx="38" cy="150" rx="15" ry="24" fill="#F2413B"></ellipse><ellipse cx="206" cy="146" rx="15" ry="24" fill="#F2413B"></ellipse>
+<path class="pf-band2" stroke="#FFFFFF" d="M32,138 Q30,148 33,160 M200,134 Q198,144 201,156"></path>
 </g>
 `;
   }
@@ -286,7 +192,7 @@
     var standalone = !!(opts && opts.standalone);
     return '<svg xmlns="http://www.w3.org/2000/svg" class="pf-svg" viewBox="0 0 240 240" ' +
       (standalone ? 'width="240" height="240" role="img" aria-label="棉棉"' : 'aria-hidden="true"') + '>' +
-      (standalone ? STATIC_STYLE : '') + svgBody(c, gid, v) + '</svg>';
+      (standalone ? STATIC_STYLE : '') + svgBody(c, gid, v, o.color) + '</svg>';
   }
 
   /** 单个掉落棉花团的 SVG 字符串。 */
