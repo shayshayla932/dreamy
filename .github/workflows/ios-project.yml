@@ -64,10 +64,12 @@ jobs:
       - name: Build for simulator (no signing)
         working-directory: ios/App
         run: |
+          set -o pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -sdk iphonesimulator -derivedDataPath "$RUNNER_TEMP/dd" -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -40
-          echo "✅ iOS project builds"
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app/PlugIns/PuffWidgets.appex"
+          echo "✅ iOS project builds, home-screen widgets included"
 
       - name: Commit ios/ back to the branch
         run: |

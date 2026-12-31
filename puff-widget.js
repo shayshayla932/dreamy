@@ -136,7 +136,7 @@
   /* ---------- a row on the Me page, and the sheet it opens ---------- */
   function row() {
     if (!phone()) return "";
-    return `<button type="button" class="me-row" data-puff-widgets><img class="me-st" alt="" src="assets/crayon/st_house.webp"><span class="me-copy"><b>${esc(c("row"))}</b><small>${esc(c("rowSub"))}</small></span><svg class="cr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"></path></svg></button>`;
+    return `<button type="button" class="me-row" data-puff-widgets><img class="me-st" alt="" src="assets/crayon/st_star.webp"><span class="me-copy"><b>${esc(c("row"))}</b><small>${esc(c("rowSub"))}</small></span><svg class="cr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"></path></svg></button>`;
   }
   function open() {
     const to = phone();

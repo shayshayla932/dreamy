@@ -1,0 +1,68 @@
+name: Home-screen widgets check
+
+# Compiles the Android app and the iOS app with their widgets whenever widget code changes in a pull request.
+# Nothing is signed, uploaded to a store or committed back.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "android/**"
+      - "ios-widget/**"
+      - "assets/widgets/**"
+      - "scripts/ios-configure.rb"
+      - ".github/workflows/widgets-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: npm ci || npm install
+      - run: bash scripts/sync-www.sh && npx cap sync android
+      - name: Widget tests and debug build
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest :app:assembleDebug
+      - name: Widget previews
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: widget-previews
+          path: android/app/build/widget-previews
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Puff-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: npm ci || npm install
+      - run: bash scripts/sync-www.sh
+      - run: "[ -d ios ] || npx cap add ios; npx cap sync ios"
+      - name: Add the widget extension
+        run: |
+          gem install xcodeproj --no-document --user-install
+          ruby scripts/ios-configure.rb
+      - name: Build for the simulator (no signing)
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -derivedDataPath "$RUNNER_TEMP/dd" -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error:|warning: .*ios-widget|BUILD" || { tail -60 build.log; exit 1; }
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app/PlugIns/PuffWidgets.appex"
