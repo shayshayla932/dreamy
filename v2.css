@@ -26,7 +26,6 @@
   --task-radius: 22px;
   --task-pad: 14px;
   --task-h: 290px;
-  --task-h-running-visual: 204px;
   --task-btn-h: 42px;
   --task-cta-h: 42px;
   --task-progress: #38e3aa;
@@ -565,8 +564,27 @@ body.theme-v2 {
   padding-bottom: calc(var(--rail-reserve) + var(--task-h) + 16px);
 }
 
-.theme-v2 .stage:not(.ritual-collapsed):has(.task-card[data-state="running"][data-kind="visual"]) {
-  padding-bottom: calc(var(--rail-reserve) + var(--task-h-running-visual) + 16px);
+/* Practice: Puff is the tap target, so the card only takes the height left below it.
+   126px = home header bottom, 114px = dock offset + gap between Puff and the card. */
+.theme-v2 .stage.ritual-on {
+  --task-h-running: clamp(
+    212px,
+    calc(100dvh - var(--safe-top) - var(--safe-bottom) - 126px - 12px - min(220px, 52vw) - 114px),
+    330px
+  );
+}
+
+.theme-v2 .stage.ritual-on:has(#ritual-session-body:empty) {
+  --task-h-running: 212px;
+}
+
+.theme-v2 .stage.ritual-on:not(.ritual-collapsed) {
+  padding-bottom: calc(var(--rail-reserve) + var(--task-h-running) + 16px);
+}
+
+/* The greeting bubble would sit on top of the home header here */
+.theme-v2 .stage.ritual-on .home-greeting {
+  display: none !important;
 }
 
 .home-greeting {
@@ -909,13 +927,8 @@ body.theme-v2 {
 }
 
 .task-card[data-state="running"] {
-  height: min(52dvh, 460px);
-  min-height: 320px;
-}
-
-.task-card[data-state="running"][data-kind="visual"] {
-  height: min(52dvh, 460px);
-  min-height: 320px;
+  height: var(--task-h-running);
+  min-height: 0;
 }
 
 /* Kill legacy ritual-session chrome from styles.css */
@@ -924,7 +937,7 @@ body.theme-v2 {
   pointer-events: auto;
   position: relative !important;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -1958,18 +1971,67 @@ body.theme-v2 {
   line-height: 1;
 }
 
-.task-tap-hint {
-  margin: 0;
-  font-family: "Noto Sans SC", "PingFang SC", var(--cute);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.65;
-  color: var(--task-gray);
-  text-align: center;
+.task-running-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.task-tap-hint[hidden] {
-  display: none !important;
+.task-tap-hint {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--pz-pink-tint);
+  font-family: "Noto Sans SC", "PingFang SC", var(--cute);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pz-ink);
+  white-space: nowrap;
+}
+
+.task-running .task-timer-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 0;
+}
+
+.task-running .task-timer-row,
+.task-tap-counter {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.task-tap-counter {
+  border-left: 1px solid var(--pz-line);
+}
+
+.task-tap-counter .task-timer-big {
+  font-variant-numeric: tabular-nums;
+}
+
+.task-tap-counter .is-pop {
+  animation: tap-count-pop 0.28s ease-out;
+}
+
+@keyframes tap-count-pop {
+  40% {
+    transform: scale(1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-tap-counter .is-pop {
+    animation: none;
+  }
 }
 
 .task-copy {
@@ -1994,6 +2056,8 @@ body.theme-v2 {
 
 .task-running .task-copy {
   display: block;
+  flex: 0 1 auto;
+  min-height: 0;
   max-height: none;
   overflow-x: hidden;
   overflow-y: auto;

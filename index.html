@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=32" />
-  <link rel="stylesheet" href="v2.css?v=104" />
+  <link rel="stylesheet" href="v2.css?v=105" />
   <link rel="stylesheet" href="assets/puff/puff.css?v=3" />
   <link rel="stylesheet" href="puff-theme.css?v=5" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -353,14 +353,20 @@
 
         <!-- Running -->
         <div class="ritual-session task-running" id="ritual-session" hidden>
-          <h2 class="task-card-title" id="ritual-session-title">机械 A · 10 分钟</h2>
+          <div class="task-running-head">
+            <h2 class="task-card-title" id="ritual-session-title">机械 A · 10 分钟</h2>
+            <p class="task-tap-hint" id="ritual-tap-hint" data-i18n="tapBuddyHint">点一下棉棉就能计数</p>
+          </div>
           <div class="task-running-mid">
             <div class="task-timer-block">
               <div class="task-timer-row">
                 <span class="task-timer-big" id="ritual-session-timer">10:00</span>
                 <span class="task-timer-unit">mins</span>
               </div>
-              <p class="task-tap-hint" id="ritual-tap-hint" hidden data-i18n="tapBuddyHint">点按nunu可以进行计数</p>
+              <p class="task-tap-counter" id="ritual-tap-counter" role="status">
+                <strong class="task-timer-big" id="ritual-tap-count">0</strong>
+                <span class="task-timer-unit" data-i18n="sessionTapUnit">次</span>
+              </p>
             </div>
             <div class="task-progress-track" aria-hidden="true">
               <div class="task-progress-fill" id="task-progress-fill"></div>
@@ -970,10 +976,10 @@
   <script src="assets/puff/puff.js?v=4"></script>
   <script src="puff-cloud.js?v=2"></script>
   <script src="puff-redesign.js?v=4"></script>
-  <script src="app.js?v=96"></script>
+  <script src="app.js?v=97"></script>
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js?v=95", { updateViaCache: "none" })
+      navigator.serviceWorker.register("./sw.js?v=96", { updateViaCache: "none" })
         .then((registration) => registration.update())
         .catch(() => {});
     }
