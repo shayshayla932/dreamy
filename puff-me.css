@@ -188,3 +188,4 @@ html:is([data-go="up"], [data-go="down"])::view-transition-new(root) { animation
 ::view-transition-new(cr-sheet) { height: auto !important; animation: cr-fade-in 0.3s 0.08s ease-out both; }
 @supports (view-transition-name: x) { @media (prefers-reduced-motion: no-preference) { body.cr[data-cr="running"] .cr-paper { animation: none !important; } } }
 body.cr.theme-v2 .account-about-card :is(small, p, span) { color: var(--cr-ink-2) !important; font-size: 14px; }
+body.cr.theme-v2 .faq-page-lead { color: var(--cr-ink-2) !important; opacity: 1; }
