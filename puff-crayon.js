@@ -23,7 +23,7 @@
       hint0: "Tap Puff to\ncolor a stroke", hintN: (n) => `${n} of ${STROKES}\nstrokes today`, hintAll: "All colored in\nfor today",
       openLine: "Change today’s line",
       of: `of ${STROKES} strokes`, extra: "strokes, all colored in", left: "left",
-      p0: "Say it, then tap the page", p1: "One line, one stroke", p2: "Look, it’s getting light", p3: "Almost there", p4: "All colored in. Stay if you like",
+      p0: "Say it, then tap", p1: "One line, one stroke", p2: "Look, it’s getting light", p3: "Almost there", p4: "All colored in. Stay if you like",
       v0: "Picture it already done", breatheIn: "Breathe in", breatheOut: "Breathe out", nextLine: "Next line", sheet: (n) => `Coloring page, ${n} of ${STROKES} strokes`,
       leave: "Leave practice", done: "All\ncolored in", donePart: "Nicely\ncolored", doneVis: "You were\nalready there", doneSub: (n) => (n === 1 ? "Once, and Puff heard it." : `${n} times, and\nPuff heard every one.`), doneSubVis: "Quiet time, kept.\nSaid it aloud? Count it.", keep: "Keep today’s sticker", toJournal: "Write a line in your journal",
       daysTitle: (n) => (n === 1 ? "1 day\ncolored in" : `${n} days\ncolored in`), daysZero: "Your first day\nis still blank",
@@ -107,42 +107,6 @@
     return ["rainbow", "sea", "path", "flower"][hash(s) % 4];
   }
 
-  /* ---------- me: Puff in the garden, dressed the way you like ---------- */
-  function buildMe() {
-    const body = $(".user-center-body"), card = $(".user-center-profile-card");
-    if (!body || !card || $(".cr-me-scene", body)) return;
-    body.insertAdjacentHTML("afterbegin", '<div class="cr-me-scene"><div class="cr-garden cr-fd" aria-hidden="true"></div><div class="cr-me-puff" aria-hidden="true"></div></div>');
-    card.insertAdjacentHTML("afterend", '<div class="cr-outfits" role="group"></div>');
-    const row = $(".cr-outfits", body);
-    ["", "hat", "glasses", "headphones"].forEach((k) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "cr-press";
-      b.dataset.wear = k;
-      // the real switches live on the Puff page; these press them, so there is one way to dress Puff
-      b.addEventListener("click", () => {
-        const now = app()?.getPuffLook?.() || {};
-        ["hat", "glasses", "headphones"].forEach((x) => { if (!!now[x] !== (x === k)) $(`#pingu-preset-grid [data-puff-accessory="${x}"], [data-puff-accessory="${x}"]`)?.click(); });
-        dressMe(app()?.getPuffLook?.() || {});
-        $(".cr-me-puff", body)?.animate?.([{ transform: "scale(1.1,.88)" }, { transform: "scale(.96,1.06)", offset: 0.5 }, { transform: "none" }], { duration: still() ? 1 : 460, easing: "ease-out" });
-      });
-      row.appendChild(b);
-    });
-    const page = $("#page-user-center");
-    new MutationObserver(() => { if (!page.hidden) dressMe(app()?.getPuffLook?.() || {}); }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
-  }
-  function dressMe(l) {
-    const host = $(".cr-me-puff");
-    if (!host || !window.Puff) return;
-    host.innerHTML = window.Puff.renderSVG(l);
-    $(".cr-outfits").setAttribute("aria-label", c("outfit"));
-    document.querySelectorAll(".cr-outfits button").forEach((b) => {
-      const k = b.dataset.wear, on = k ? !!l[k] : !l.hat && !l.glasses && !l.headphones;
-      b.textContent = c("wear")[k || "none"];
-      b.setAttribute("aria-pressed", String(on));
-    });
-  }
-
   /* ---------- days ---------- */
   function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } }
   const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -222,6 +186,7 @@
   }
 
   /* ---------- a crayon scribbles over one screen and uncovers the next ---------- */
+  // the scribble is kept for the first run, where every page has a color of its own
   const WIPE = { home: "#8CC152", practice: "#3D3590", affirm: "#2F55E8", write: "#FFC1D6", diary: "#8DB2FF", days: "#8CC152", stickers: "#FFD84D", recap: "#FF9EC3", day: "#FFD84D", chat: "#B7A2F6", me: "#A9D8FF" };
   let wiping = false, wipeRun = null;
   function wipe(to, swap) {
@@ -243,19 +208,98 @@
     setTimeout(land, 310);
     run.onfinish = run.oncancel = () => { if (run !== wipeRun) return; land(); wipeRun = null; svg.style.visibility = "hidden"; };
   }
-  // Tabs keep their own handlers; the scribble only delays the tap until the screen is covered.
-  function wipeTabs() {
+  /* ---------- moving between screens ----------
+     tab: slides a little toward the tab you tapped. push / pop: a page comes in from
+     the right and leaves the same way. up / down: practice opens out of the sheet on
+     the line. Puff and the sheet are the same thing on both screens, so they travel. */
+  const shown = (el) => (el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" ? el : null);
+  function actors() {
+    const running = ["running", "summary"].includes(document.body.dataset.cr), onday = $("#cr-onday:not([hidden])"), me = $("#page-user-center:not([hidden])");
+    const puff = running ? $(".pingu-stage .pingu-wrap") : onday ? $(".cr-onday-puff", onday) : me ? $(".cr-me-puff") : $("#page-profile:not([hidden]), #page-faq:not([hidden]), #page-auth:not([hidden]), .page-affirm-edit:not([hidden])") ? null : $("#screen").classList.contains("is-home") ? $(".pingu-stage .pingu-wrap") : $(".cr-puff-in");
+    const sheet = running ? prac?.paper : onday ? $(".cr-polaroid", onday) : $("#screen").classList.contains("calendar-open") ? $("#cal-grid .cr-on img") : $("#page-affirm-history:not([hidden])") ? [...document.querySelectorAll("#cr-deck .cr-line-card")].find((x) => !x.inert) : $("#screen").classList.contains("is-home") ? $(".cr-today .cr-sheet") : null;
+    return { puff: shown(puff), sheet: shown(sheet) };
+  }
+  let moving = null;
+  const root = document.documentElement;
+  function move(way, swap) {
+    if (still() || document.hidden) { swap(); return; }
+    if (!document.startViewTransition) {
+      swap();
+      const x = { push: 40, pop: -40, next: 24, prev: -24 }[way] || 0, y = { up: 40, down: -24 }[way] || 0;
+      $("#screen")?.animate?.([{ opacity: 0.2, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+      return;
+    }
+    moving?.skipTransition();
+    const named = [];
+    const name = (cast) => { named.splice(0).forEach((el) => el.style.removeProperty("view-transition-name")); Object.entries(cast).forEach(([k, el]) => { if (el) { el.style.setProperty("view-transition-name", `cr-${k}`); named.push(el); } }); };
+    const travels = way === "up" || way === "down" || (["push", "pop"].includes(way) && $("#screen").classList.contains("calendar-open"));
+    const cast = () => { const a = actors(); if (!travels) delete a.sheet; return a; };
+    if (way !== "fade") name(cast());
+    root.dataset.go = way;
+    const vt = moving = document.startViewTransition(async () => {
+      swap();
+      await new Promise((r) => setTimeout(r, 40)); // pages finish drawing themselves just after they open
+      if (way !== "fade") name(cast());
+    });
+    vt.ready.catch(() => {});
+    vt.finished.finally(() => { named.forEach((el) => el.style.removeProperty("view-transition-name")); if (moving === vt) { moving = null; delete root.dataset.go; } });
+  }
+  // Buttons keep their own handlers: the tap is held for a frame so both screens can be photographed.
+  const TABS = ["icon-home", "icon-affirm", "icon-chat", "icon-diary", "cr-days"];
+  const PUSH = "#icon-settings, .cr-gear, #goto-edit, #goto-profile, #goto-auth, #goto-faq";
+  const POP = ".app-page .page-round-back:not(#diary-cancel)";
+  function wireMoves() {
     let passing = false;
-    const to = { "icon-home": "home", "icon-affirm": "affirm", "icon-diary": "diary", "cr-days": "days", "icon-chat": "chat" };
-    $("#icon-rail")?.addEventListener("click", (e) => {
-      const b = e.target.closest?.("button");
-      if (passing || !b || !to[b.id] || !e.isTrusted || still()) return;
-      if (b.classList.contains("is-active") && (b.id === "cr-days" || !$("#screen").classList.contains("calendar-open"))) return;
+    document.addEventListener("pointerdown", () => moving?.skipTransition(), true); // never make a finger wait for a transition
+    const tabNow = () => { const s = $("#screen"); return s.classList.contains("calendar-open") ? 4 : !$("#page-diary")?.hidden ? 3 : !$("#page-affirm-history")?.hidden ? 1 : 0; };
+    document.addEventListener("click", (e) => {
+      if (passing || !e.isTrusted) return;
+      let b = e.target.closest?.("button");
+      if (e.target === root) { // tapped while the last move was still playing: the page under the finger is the real target
+        b = document.elementFromPoint(e.clientX, e.clientY)?.closest("button");
+        if (b && !b.closest("#icon-rail") && !b.matches(`${PUSH}, ${POP}`)) { e.stopImmediatePropagation(); b.click(); return; }
+      }
+      if (!b) return;
+      let way = "";
+      const at = b.closest("#icon-rail") ? TABS.indexOf(b.id) : -1;
+      if (at >= 0) {
+        if (b.id === "icon-chat" || (b.classList.contains("is-active") && (b.id === "cr-days" || !$("#screen").classList.contains("calendar-open")))) return;
+        way = at > tabNow() ? "next" : "prev";
+      } else if (b.matches(PUSH)) way = "push";
+      else if (b.matches(POP)) way = "pop";
+      if (!way) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (wiping) return;
-      wipe(to[b.id], () => { passing = true; try { b.click(); } finally { passing = false; } });
+      move(way, () => { passing = true; try { b.click(); } finally { passing = false; } });
     }, true);
+    // drag in from the left edge to go back
+    let x0 = null, y0 = 0, back = null;
+    document.addEventListener("touchstart", (e) => {
+      const p = e.touches[0];
+      x0 = null;
+      if (e.touches.length > 1 || p.clientX > 26 || $(".cr-bs")) return;
+      const page = $("#cr-onday:not([hidden])") || $("#screen .app-page:not([hidden]):has(.page-round-back)");
+      back = page && shown($(".cr-onday-back, .page-round-back", page));
+      if (back) { x0 = p.clientX; y0 = p.clientY; }
+    }, { passive: true });
+    document.addEventListener("touchmove", (e) => {
+      if (x0 === null) return;
+      const dx = e.touches[0].clientX - x0, dy = Math.abs(e.touches[0].clientY - y0);
+      if (dy > 30 && dy > dx) { x0 = null; back.style.translate = ""; return; }
+      back.style.translate = `${Math.max(0, Math.min(26, dx * 0.35))}px`;
+      back.classList.toggle("is-pulled", dx > 70);
+    }, { passive: true });
+    const end = (e) => {
+      if (x0 === null) return;
+      const go = e.type === "touchend" && back.classList.contains("is-pulled"), b = back;
+      x0 = null;
+      b.classList.remove("is-pulled");
+      b.style.translate = "";
+      if (!go) return;
+      if (b.matches(".cr-onday-back")) b.click(); else move("pop", () => b.click());
+    };
+    document.addEventListener("touchend", end, { passive: true });
+    document.addEventListener("touchcancel", end, { passive: true });
   }
 
   /* ---------- home ---------- */
@@ -285,8 +329,8 @@
     home.acts.forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.kind;
       if (home.pick !== k) { home.pick = k; renderHome(); return; }
-      if (k === "visual") wipe("practice", () => app()?.startRitual?.("visual"));
-      else if (currentLine()) wipe("practice", () => app()?.startRitual?.("robotic"));
+      if (k === "visual") move("up", () => app()?.startRitual?.("visual"));
+      else if (currentLine()) move("up", () => app()?.startRitual?.("robotic"));
       else app()?.writeLine?.("robotic");
     }));
   }
@@ -338,7 +382,7 @@
       <p class="cr-hand cr-prac-hint" aria-live="polite"></p>`;
     dock.prepend(el);
     prac = { el, sheet: makeSheet($(".cr-canvas", el)), paper: $(".cr-paper", el), cap: $(".cr-caption", el), dawn: $(".cr-bg-dawn", el), hint: $(".cr-prac-hint", el), breath: $(".cr-breath", el), title: $(".cr-done-title", el), sub: $(".cr-done-sub", el), leave: $(".cr-leave", el) };
-    prac.leave.addEventListener("click", () => wipe("home", () => app()?.cancelRitual?.()));
+    prac.leave.addEventListener("click", () => move("down", () => app()?.cancelRitual?.()));
     // finished page: keep the sticker, or keep it and go straight to the journal
     const keep = $("#summary-confirm");
     if (keep) {
@@ -486,8 +530,8 @@
     chat?.insertAdjacentHTML("afterbegin", '<svg class="cr-puff-out" viewBox="0 0 88 66" aria-hidden="true"><path d="M20,60 C2,60 0,38 16,35 C12,18 28,12 34,18 C38,2 62,4 61,20 C76,16 82,30 75,37 C92,42 86,60 70,60 Z"></path><path class="cr-eyes" d="M37,37 v4 M53,37 v4"></path></svg><span class="cr-puff-in" aria-hidden="true"></span>');
     const gear = document.createElement("button");
     gear.type = "button";
-    const me = $("#page-user-center"), meBody = $(".user-center-body");
-    meBody?.addEventListener("scroll", () => me.classList.toggle("cr-scrolled", meBody.scrollTop > 60), { passive: true });
+    // the bar at the top gets a floor once something slides under it
+    document.addEventListener("scroll", (e) => { const page = e.target.closest?.(".app-page, .cr-onday"); if (page && e.target.matches(".page-body, .app-page, .cr-onday, .auth-sheet")) page.classList.toggle("cr-scrolled", e.target.scrollTop > (page.id === "page-user-center" ? window.innerHeight * 0.26 : 6)); }, { passive: true, capture: true });
     gear.className = "cr-round cr-press cr-gear";
     gear.innerHTML = icon(ICON.settings);
     gear.addEventListener("click", () => app()?.openUserCenter?.());
@@ -526,7 +570,7 @@
   function look(l) {
     const host = $(".cr-puff-in");
     if (host && window.Puff) host.innerHTML = window.Puff.renderSVG({ ...l, hold: "none", blanket: false });
-    dressMe(l);
+    window.PuffMe?.dress(l);
   }
 
   /* ---------- days ---------- */
@@ -587,7 +631,7 @@
     const bits = [n ? c("said", n) : "", ritualOn(day).visual ? c("visualized") : ""].filter(Boolean).join(lang() === "en" ? ". " : "，");
     const notes = diaryOn(day);
     box.innerHTML = `<span class="cr-day-n">${d.getDate()}</span><span class="cr-day-copy"><b>${esc(d.toLocaleDateString(lang() === "en" ? "en-US" : "zh-CN", { weekday: "long" }))}</b><span>${esc(day > today() ? c("future") : did && notes.length ? `${bits || c("said", n)}${lang() === "en" ? ". " : "，"}${c("wrote")}` : did ? bits || c("said", n) : notes.length ? c("wrote") : day === today() ? c("todayBlank") : c("blankDay"))}</span></span><button type="button" class="cr-sq cr-press" aria-label="${esc(c("openDay"))}">${icon(ICON.arrow)}</button>`;
-    $(".cr-sq", box).addEventListener("click", () => wipe("day", () => openDay(day)));
+    $(".cr-sq", box).addEventListener("click", () => move("push", () => openDay(day)));
     if (!quiet && !still()) { box.classList.remove("cr-pop"); void box.offsetWidth; box.classList.add("cr-pop"); }
   }
 
@@ -603,7 +647,7 @@
       b.type = "button";
       b.className = "tab cr-tab";
       b.id = `cr-tab-${v}`;
-      b.addEventListener("click", () => { if (drawer().dataset.view !== v) wipe(v, () => showView(v)); });
+      b.addEventListener("click", () => { if (drawer().dataset.view !== v) showView(v); });
       $("#tab-stats-inline").before(b);
     });
     $("#calendar-drawer .panel-body").insertAdjacentHTML("beforeend", '<div id="cr-book" class="cr-view"></div><div id="cr-recap" class="cr-view"></div>');
@@ -716,17 +760,17 @@
     page.style.setProperty("--bg", did ? DAY_BG[art] : "#E6E0EE");
     page.innerHTML = `<div class="cr-gr" aria-hidden="true"></div>
       <svg class="cr-doodle cr-wx" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path pathLength="1" stroke="#1F47E6" stroke-width="6" d="M306,98 L322,52 L342,96 L300,68 L348,64 Z"></path><path pathLength="1" stroke="#F2413B" stroke-width="7" d="M300,452 C330,430 336,484 356,452 S376,440 384,458"></path></svg>
-      <button type="button" class="cr-round cr-press cr-onday-back" aria-label="${esc(c("back"))}">${icon(ICON.left)}</button>
+      <div class="cr-bar"><button type="button" class="cr-round cr-press cr-onday-back" aria-label="${esc(c("back"))}">${icon(ICON.left)}</button>
+      <div class="cr-onday-nav"><button type="button" class="cr-press" aria-label="${esc(c("prevDay"))}">${icon(ICON.left)}</button><button type="button" class="cr-press" aria-label="${esc(c("nextDay"))}" ${day >= today() ? "disabled" : ""}>${icon(ICON.right)}</button></div></div>
       <h1>${esc(d.toLocaleDateString(loc, { weekday: "long" }))}<br>${esc(d.toLocaleDateString(loc, { month: "long", day: "numeric" }))}</h1>
       <div class="cr-onday-body"><div class="cr-onday-row"><div class="cr-polaroid"><i class="cr-tape"></i><img alt="" src="${IMG(`${did ? "art" : "line"}_${art}`)}"><b>${br(said)}</b></div>
       ${n ? `<div class="cr-times"><b>${n}</b><span>${esc(c("timesSaid", n))}</span></div>` : ""}</div>
       <div class="cr-onday-notes">${notes.map((e) => `<p class="cr-sticky cr-hand"><i class="cr-tape"></i>${esc(e.text)}</p>`).join("")}</div></div>
-      <div class="cr-onday-puff" aria-hidden="true">${window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), hold: "none", blanket: false, ...(did ? { eyes: "squeeze" } : {}) }) : ""}</div>
-      <div class="cr-onday-nav"><button type="button" class="cr-sq cr-press" aria-label="${esc(c("prevDay"))}">${icon(ICON.left)}</button><button type="button" class="cr-sq cr-press" aria-label="${esc(c("nextDay"))}" ${day >= today() ? "disabled" : ""}>${icon(ICON.right)}</button></div>`;
+      <div class="cr-onday-puff" aria-hidden="true">${window.Puff ? window.Puff.renderSVG({ ...(app()?.getPuffLook?.() || {}), hold: "none", blanket: false, ...(did ? { eyes: "squeeze" } : {}) }) : ""}</div>`;
     page.hidden = false;
     const step = (by) => { const x = new Date(d); x.setDate(x.getDate() + by); openDay(keyOf(x)); page.classList.add(by < 0 ? "is-prev" : "is-next"); };
     page.classList.remove("is-prev", "is-next");
-    $(".cr-onday-back", page).addEventListener("click", () => wipe("days", () => { page.hidden = true; const cell = $(`#cal-grid [data-day="${day}"]`); if (cell) { pickDay(day, true); cell.focus({ preventScroll: true }); } }));
+    $(".cr-onday-back", page).addEventListener("click", () => move("pop", () => { page.hidden = true; const cell = $(`#cal-grid [data-day="${day}"]`); if (cell) { pickDay(day, true); cell.focus({ preventScroll: true }); } }));
     const [a, b] = page.querySelectorAll(".cr-onday-nav button");
     a.addEventListener("click", () => step(-1));
     b.addEventListener("click", () => step(1));
@@ -767,7 +811,7 @@
       go.addEventListener("click", () => {
         const text = deckLines()[deckAt];
         if (!text) { app()?.writeLine?.("robotic"); return; }
-        wipe("practice", () => {
+        move("up", () => {
           if (text !== currentLine()) { app()?.setRobotic?.(text); deckAt = 0; }
           app()?.goHome?.();
           app()?.startRitual?.("robotic");
@@ -1022,11 +1066,11 @@
     buildHome();
     buildPractice();
     buildNav();
-    wipeTabs();
+    wireMoves();
     buildCompose();
     buildJournal();
     buildTabs();
-    buildMe();
+    window.PuffMe?.build();
     watchRitual();
     look(app()?.getPuffLook?.() || {});
     refresh();
@@ -1038,7 +1082,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) renderHome(); });
   }
 
-  window.PuffCrayon = { wipe, fit, sheet: makeSheet, home: renderHome, look, calendar: decorateCalendar, affirm: decorateAffirm, diary: decorateDiary, artFor, img: IMG, stickerToday: () => stickerOn(today()) };
+  window.PuffCrayon = { wipe, move, fit, sheet: makeSheet, home: renderHome, look, calendar: decorateCalendar, affirm: decorateAffirm, diary: decorateDiary, artFor, img: IMG, stickerToday: () => stickerOn(today()) };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

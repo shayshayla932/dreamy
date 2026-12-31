@@ -930,6 +930,11 @@
     }
   }
 
+  function cancelReminder() {
+    writeJSON(REMINDER_KEY, { ...(readJSON(REMINDER_KEY, null) || { hour: 8, minute: 0 }), on: false });
+    localNotifications()?.cancel({ notifications: [{ id: 1001 }] })?.catch?.(() => {});
+  }
+
   /* ---------------- tier helpers ---------------- */
   function currentTier() {
     try {
@@ -1675,6 +1680,10 @@
     loading,
     typewrite,
     setSkyMode,
+    skyMode,
+    syncText: syncStatusText,
+    activity: () => { const { set } = activityDays(); return { streak: streak(set), days: set.size }; },
+    reminder: { get: () => readJSON(REMINDER_KEY, null), set: scheduleReminder, off: cancelReminder, native: () => !!localNotifications() },
     config: PUFF_CONFIG,
   };
 
