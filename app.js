@@ -70,7 +70,6 @@
       back: "返回",
       languageHeading: "语言",
       buddyHeading: "首页形象",
-      appIconHeading: "应用图标",
       backgroundHeading: "背景",
       homeBgHeading: "主页背景",
       chatBgHeading: "聊天背景",
@@ -89,12 +88,12 @@
       greetingName: "你好呀，",
       greetingDiaryHint: "你今天还没有开始写你的感恩日记",
       greetingDiaryDone: "今天已经写下感恩了，真棒",
-      greetingCheckinA: "今天的打卡还没开始，展开每日任务来一轮？",
-      greetingCheckinB: "机械 A 和视觉化在等你，完成今日打卡吧。",
+      greetingCheckinA: "今天这页还空着，一起涂一张？",
+      greetingCheckinB: "我给你留了一支新蜡笔。",
       greetingCheckinPartial: "还差一步就完成今日打卡了，继续加油。",
       greetingDiaryA: "打卡完成啦，要不要写几句感恩日记？",
       greetingDiaryB: "今天的小确幸还没记录，感恩日记在等你。",
-      greetingAllA: "今天有什么想聊的吗？点水晶球找我。",
+      greetingAllA: "今天有什么想聊的吗？来找我坐坐。",
       greetingAllB: "你想要的一切，你已经拥有了。",
       greetingAllC: "你是最有钱的富婆，好好享受今天。",
       greetingAllD: "状态很好，想再显化一次就点我。",
@@ -182,8 +181,8 @@
       musicSpotifyDenied: "已取消 Spotify 授权",
       musicSaveHint: "关联后记得点「完成」保存",
       musicNeedHttps: "请用 http(s) 打开本页（不要用 file://），否则无法 OAuth 回跳",
-      yourNewStory: "你的新故事",
-      writeNewAffirm: "新建肯定语",
+      yourNewStory: "挑一句，练一练",
+      writeNewAffirm: "用你自己的话",
       editHint: "从空白开始写，当前肯定语不会预填在这里…",
       editHintEndstate: "让句子站在「已拥有」的终点。",
       editCategoryOptional: "分类（可选）",
@@ -191,15 +190,15 @@
       editPlaceholderStory: "从这里写下你的新故事…",
       discard: "放弃",
       save: "保存",
-      diaryTitle: "感恩日记",
+      diaryTitle: "今天有什么好事？",
       diaryAdd: "新建日记",
-      diaryNew: "写一条感恩",
+      diaryNew: "写一件好事",
       diaryPlaceholder: "今天想感谢什么？",
       diaryStylePlain: "纯白",
       diaryStyleLined: "横线纸",
       diaryEmpty: "这里还空空的。写下今天一件小小的好事，棉棉陪你收着。",
       diaryLead: "小事情，也值得被记住。",
-      navStoryShort: "故事",
+      navStoryShort: "肯定语",
       navDiaryShort: "日记",
       navMe: "我的",
       navChatShort: "棉棉",
@@ -222,6 +221,7 @@
       sessionPause: "暂停",
       sessionResume: "继续",
       tapBuddyHint: "点一下棉棉就能计数",
+      sessionTapUnit: "次",
       statsMovedHint: "统计已移到日历页的「统计」标签。",
       profileTitle: "显化档案",
       profileIntro: "棉棉会根据这里的内容，为你定制练习和建议。随时可以改，聊天里提到的新细节也会自动补充进来。",
@@ -566,7 +566,6 @@
       back: "Back",
       languageHeading: "Language",
       buddyHeading: "Home character",
-      appIconHeading: "App icon",
       backgroundHeading: "Background",
       homeBgHeading: "Home background",
       chatBgHeading: "Chat background",
@@ -585,12 +584,12 @@
       greetingName: "Hi there,",
       greetingDiaryHint: "You haven't started your gratitude journal today",
       greetingDiaryDone: "You already wrote gratitude today — nice",
-      greetingCheckinA: "You haven't checked in today — open daily tasks?",
-      greetingCheckinB: "Repetition and visualization are waiting for today's check-in.",
-      greetingCheckinPartial: "Almost done with today's check-in — one more step.",
-      greetingDiaryA: "Check-in done — want to write gratitude?",
+      greetingCheckinA: "Today's page is still blank. Color one with me?",
+      greetingCheckinB: "I saved you a fresh crayon.",
+      greetingCheckinPartial: "Halfway there. One more little thing?",
+      greetingDiaryA: "All colored in. Want to write one good thing?",
       greetingDiaryB: "Your gratitude journal is still empty today.",
-      greetingAllA: "Anything you want to talk about? Tap the crystal.",
+      greetingAllA: "Anything on your mind? Come sit with me.",
       greetingAllB: "Everything you want — you already have it.",
       greetingAllC: "You're the richest queen — enjoy today.",
       greetingAllD: "You're in a great flow — tap me to affirm again.",
@@ -677,8 +676,8 @@
       musicSpotifyDenied: "Spotify authorization cancelled",
       musicSaveHint: "Tap Done to save your link",
       musicNeedHttps: "Open this app via http(s), not file://, for OAuth redirect",
-      yourNewStory: "Your new story",
-      writeNewAffirm: "New affirmation",
+      yourNewStory: "Pick your line",
+      writeNewAffirm: "In your words",
       editHint: "Start blank — current text won't be prefilled…",
       editHintEndstate: "Write from the end state — as if you already have it.",
       editCategoryOptional: "Category (optional)",
@@ -686,15 +685,15 @@
       editPlaceholderStory: "Write your new story here…",
       discard: "Discard",
       save: "Save",
-      diaryTitle: "Gratitude journal",
+      diaryTitle: "What went well today?",
       diaryAdd: "New entry",
-      diaryNew: "Write gratitude",
+      diaryNew: "One good thing",
       diaryPlaceholder: "What are you grateful for today?",
       diaryStylePlain: "Plain",
       diaryStyleLined: "Lined",
       diaryEmpty: "Nothing here yet. Write down one small good thing from today — Puff will keep it safe.",
       diaryLead: "Little things, big love.",
-      navStoryShort: "Story",
+      navStoryShort: "Affirm",
       navDiaryShort: "Journal",
       navMe: "Me",
       navChatShort: "Puff",
@@ -717,6 +716,7 @@
       sessionPause: "Pause",
       sessionResume: "Resume",
       tapBuddyHint: "Tap Puff to count",
+      sessionTapUnit: "taps",
       statsMovedHint: "Stats moved into the Calendar → Stats tab.",
       profileTitle: "Manifestation profile",
       profileIntro: "Puff uses this to personalise your practice. Edit anytime — chats can fill in details too.",
@@ -1328,7 +1328,7 @@
     "账号与数据": "Account & Data", "Puff 用户": "Puff User", "账号设置": "Account settings",
     "修改密码": "Change password", "更新当前账号的登录密码": "Update the password for this account",
     "当前密码": "Current password", "新密码（至少 8 位）": "New password (8+ characters)", "确认新密码": "Confirm new password",
-    "保存密码": "Save password", "下载本机聊天记录": "Download local chat history", "导出为可阅读的文本文件": "Export as a readable text file",
+    "保存密码": "Save password", "取消": "Cancel", "下载本机聊天记录": "Download local chat history", "导出为可阅读的文本文件": "Export as a readable text file",
     "清除缓存": "Clear cache", "不会删除账号与本机记录": "Your account and local records will remain",
     "退出登录": "Sign out", "本机记录仍会保留": "Local records will remain", "版本 2.0.0": "Version 2.0.0",
     "专注于每日肯定、显化记录与陪伴式对话。": "Built for daily affirmations, manifestation journaling, and supportive conversations.",
@@ -1486,8 +1486,6 @@
     pinguWrap: document.getElementById("pingu-wrap"),
     puffKitHost: document.getElementById("puff-kit-host"),
     puffCharacter: document.getElementById("puff-character"),
-    puffBlanketToggle: document.getElementById("puff-blanket-toggle"),
-    puffRandomize: document.getElementById("puff-randomize"),
     jumpFx: document.getElementById("jump-fx"),
     affirmPreview: document.getElementById("affirm-preview"),
     affirmInput: document.getElementById("affirm-input"),
@@ -1589,7 +1587,6 @@
     chatBgReset: document.getElementById("chat-bg-reset"),
     pinguUpload: document.getElementById("pingu-upload"),
     pinguPreview: document.getElementById("pingu-preview"),
-    pinguPresetGrid: document.getElementById("pingu-preset-grid"),
     localeZh: document.getElementById("locale-zh"),
     localeEn: document.getElementById("locale-en"),
     bgPhoto: document.querySelector(".bg-photo"),
@@ -1728,7 +1725,7 @@
     taskProgressFill: document.getElementById("task-progress-fill"),
     taskIdleTimer: document.getElementById("task-idle-timer"),
     ritualSessionTitle: document.getElementById("ritual-session-title"),
-    ritualTapHint: document.getElementById("ritual-tap-hint"),
+    ritualTapCount: document.getElementById("ritual-tap-count"),
     taskSummaryTitle: document.getElementById("task-summary-title"),
     taskSummaryTimer: document.getElementById("task-summary-timer"),
     taskStepper: document.getElementById("task-stepper"),
@@ -2385,11 +2382,7 @@
       pinguPreset: DEFAULT_PINGU,
       pinguCustom: "",
       puffColor: "pink",
-      puffHat: false,
-      puffGlasses: false,
-      puffHeadphones: false,
-      puffHold: "none",
-      puffBlanket: false,
+      puffWear: { head: "none", face: "none", back: "none", hold: "none" },
       displayName: "",
       avatarLetter: "",
       avatarCustom: "",
@@ -2508,15 +2501,7 @@
               : base.pinguPreset,
       pinguCustom: typeof raw.pinguCustom === "string" ? raw.pinguCustom : "",
       puffColor: PUFF_COLORS.includes(raw.puffColor) ? raw.puffColor : base.puffColor,
-      puffHat: typeof raw.puffHat === "boolean" ? raw.puffHat : raw.puffHead === "hat",
-      puffGlasses: typeof raw.puffGlasses === "boolean" ? raw.puffGlasses : raw.puffHead === "glasses",
-      puffHeadphones: typeof raw.puffHeadphones === "boolean" ? raw.puffHeadphones : raw.puffHead === "headphones",
-      puffHold: ["none", "laptop", "pillow"].includes(raw.puffHold)
-        ? raw.puffHold
-        : ["none", "laptop", "pillow"].includes(raw.puffHand)
-          ? raw.puffHand
-          : base.puffHold,
-      puffBlanket: Boolean(raw.puffBlanket),
+      puffWear: normalizePuffWear(raw),
       displayName: typeof raw.displayName === "string" ? raw.displayName.slice(0, 24) : "",
       avatarLetter: typeof raw.avatarLetter === "string" ? raw.avatarLetter.slice(0, 1) : "",
       avatarCustom: typeof raw.avatarCustom === "string" ? raw.avatarCustom : "",
@@ -2627,15 +2612,41 @@
   let puffIdleTimer = 0;
   let puffScreenTimer = 0;
 
-  function puffLook(data = theme) {
-    return {
-      color: PUFF_COLORS.includes(data.puffColor) ? data.puffColor : "pink",
-      hat: Boolean(data.puffHat),
-      glasses: Boolean(data.puffGlasses),
-      headphones: Boolean(data.puffHeadphones),
-      blanket: Boolean(data.puffBlanket),
-      hold: ["none", "laptop", "pillow"].includes(data.puffHold) ? data.puffHold : "none",
+  // what Puff wears, one thing per place; older saves kept a switch for each thing
+  function normalizePuffWear(raw) {
+    const old = {
+      hat: typeof raw.puffHat === "boolean" ? raw.puffHat : raw.puffHead === "hat",
+      glasses: typeof raw.puffGlasses === "boolean" ? raw.puffGlasses : raw.puffHead === "glasses",
+      headphones: typeof raw.puffHeadphones === "boolean" ? raw.puffHeadphones : raw.puffHead === "headphones",
+      blanket: Boolean(raw.puffBlanket),
+      hold: raw.puffHold || raw.puffHand,
     };
+    const from = raw.puffWear && typeof raw.puffWear === "object" ? raw.puffWear : old;
+    const look = window.Puff?.normalize ? window.Puff.normalize(from) : from;
+    return { head: look.head || "none", face: look.face || "none", back: look.back || "none", hold: look.hold || "none" };
+  }
+
+  // the free things are for everyone; the holiday and fairy ones come with Plus
+  function canWear(id) {
+    const item = window.Puff?.ITEMS?.[id];
+    return !item || item[1] === "free" || Boolean(window.PuffUI?.plusActive?.());
+  }
+
+  // a saved Plus outfit stays saved after Plus ends, it is only not shown
+  function puffLook(data = theme) {
+    const look = { color: PUFF_COLORS.includes(data.puffColor) ? data.puffColor : "pink" };
+    Object.entries(data.puffWear || {}).forEach(([slot, id]) => { look[slot] = canWear(id) ? id : "none"; });
+    return look;
+  }
+
+  function setPuffLook(patch = {}) {
+    if (PUFF_COLORS.includes(patch.color)) theme.puffColor = patch.color;
+    const wear = { ...theme.puffWear };
+    (window.Puff?.SLOTS || []).forEach((slot) => { if (patch[slot] && canWear(patch[slot])) wear[slot] = patch[slot]; });
+    theme.puffWear = wear;
+    appearanceDraft = { ...appearanceDraft, puffColor: theme.puffColor, puffWear: wear };
+    saveTheme(theme);
+    applyPuffAppearance();
   }
 
   function schedulePuffIdle() {
@@ -2693,6 +2704,7 @@
       puffKit.set(look);
     }
     mountCalendarPuff(look);
+    window.PuffCrayon?.look?.(look);
   }
 
   function mountCalendarPuff(look = puffLook()) {
@@ -2752,29 +2764,6 @@
     if (pinguPrev) {
       pinguPrev.style.backgroundImage = cssUrl(resolveThemeImage("pingu", appearanceDraft));
     }
-    syncPinguPresetButtons();
-  }
-
-  function syncPinguPresetButtons() {
-    const root = els.pinguPresetGrid;
-    if (!root) return;
-    root.querySelectorAll("[data-puff-color]").forEach((btn) => {
-      const on = btn.dataset.puffColor === appearanceDraft.puffColor;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    root.querySelectorAll("[data-puff-accessory]").forEach((btn) => {
-      const key = `puff${btn.dataset.puffAccessory[0].toUpperCase()}${btn.dataset.puffAccessory.slice(1)}`;
-      const on = Boolean(appearanceDraft[key]);
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    root.querySelectorAll("[data-puff-hold]").forEach((btn) => {
-      const on = btn.dataset.puffHold === appearanceDraft.puffHold;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    if (els.puffBlanketToggle) els.puffBlanketToggle.checked = Boolean(appearanceDraft.puffBlanket);
   }
 
   function selectPinguPreset(src) {
@@ -3905,6 +3894,7 @@
     if (els.totalCount) els.totalCount.textContent = String(total);
     refreshCalendarAiSummary();
     refreshStats();
+    window.PuffCrayon?.home?.();
   }
 
   function refreshCalendarAiSummary() {
@@ -4065,6 +4055,16 @@
     }, 550);
   }
 
+  function renderSessionTapCount({ pop = false } = {}) {
+    const el = els.ritualTapCount;
+    if (!el) return;
+    el.textContent = String(ritualRun?.sessionCount || 0);
+    el.classList.remove("is-pop");
+    if (!pop) return;
+    void el.offsetWidth;
+    el.classList.add("is-pop");
+  }
+
   function affirm() {
     if (isAnyPageOpen()) return;
     const now = Date.now();
@@ -4078,6 +4078,7 @@
 
     if (ritualRun) {
       ritualRun.sessionCount = (ritualRun.sessionCount || 0) + 1;
+      renderSessionTapCount({ pop: true });
       triggerJump({ silent: true });
       return;
     }
@@ -4143,9 +4144,11 @@
             })
           : tf("calendarCellMeta", { date: key, duration: t("noEntry"), count: "" });
       cell.setAttribute("aria-label", cell.title);
+      cell.dataset.day = key;
 
       els.calGrid.appendChild(cell);
     }
+    window.PuffCrayon?.calendar?.();
   }
 
   function renderDayList() {
@@ -4374,6 +4377,7 @@
     if (els.btnStartVisual) {
       els.btnStartVisual.textContent = plan.visualDone ? t("restartVisual") : t("startVisual");
     }
+    window.PuffCrayon?.home?.();
   }
 
   function setRitualStage(on) {
@@ -4518,7 +4522,6 @@
     if (els.ritualSessionTitle) {
       els.ritualSessionTitle.textContent = ritualRunningTitle(isRobotic ? "robotic" : "visual");
     }
-    if (els.ritualTapHint) els.ritualTapHint.hidden = isRobotic;
     if (els.ritualSessionMode) {
       els.ritualSessionMode.textContent = ritualRunningTitle(isRobotic ? "robotic" : "visual");
     }
@@ -4557,6 +4560,7 @@
       paused: false,
       timerId: window.setInterval(tickRitualSession, 1000),
     };
+    renderSessionTapCount();
     startSessionMusic().catch(() => {});
   }
 
@@ -4718,6 +4722,7 @@
       li.className = "empty-msg";
       li.textContent = t("historyEmpty");
       els.affirmHistoryList.appendChild(li);
+      window.PuffCrayon?.affirm?.();
       return;
     }
 
@@ -4726,6 +4731,7 @@
       li.className = "empty-msg";
       li.textContent = t("noTagMatches");
       els.affirmHistoryList.appendChild(li);
+      window.PuffCrayon?.affirm?.();
       return;
     }
 
@@ -4789,6 +4795,7 @@
       bindHistorySwipe(li);
       els.affirmHistoryList.appendChild(li);
     }
+    window.PuffCrayon?.affirm?.();
   }
 
   function bindHistorySwipe(item) {
@@ -5304,30 +5311,9 @@
     });
   }
 
-  function popRailNavIcon(btn) {
-    if (!btn) return;
-    const icon = btn.querySelector(".rail-icon-img");
-    btn.classList.remove("is-nav-pop");
-    icon?.classList.remove("is-icon-pop");
-    void btn.offsetWidth;
-    btn.classList.add("is-nav-pop");
-    if (icon) {
-      void icon.offsetWidth;
-      icon.classList.add("is-icon-pop");
-    }
-  }
-
-  function flashPageEnter(pageEl) {
-    if (!pageEl) return;
-    pageEl.classList.remove("page-enter");
-    void pageEl.offsetWidth;
-    pageEl.classList.add("page-enter");
-  }
-
   function revealAppPage(pageEl) {
     if (!pageEl) return;
     pageEl.hidden = false;
-    flashPageEnter(pageEl);
   }
 
   function flashSaveButton(btn) {
@@ -5437,6 +5423,7 @@
     if (user.id != null) ai.cloudUserId = user.id;
     ai.cloudTier = user.tier || "free";
     ai.cloudTierExpiresAt = user.tierExpiresAt || "";
+    applyPuffAppearance();
     ai.cloudDailyLimit = user.dailyLimit == null ? null : Number(user.dailyLimit);
     ai.cloudRemainingToday = user.remainingToday == null ? null : Number(user.remainingToday);
     ai.cloudHasGoogle = Boolean(user.hasGoogle);
@@ -5471,6 +5458,7 @@
     ai.cloudToken = "";
     ai.cloudUserId = null;
     ai.cloudTier = "free";
+    applyPuffAppearance();
     ai.cloudDailyLimit = null;
     ai.cloudRemainingToday = null;
     ai.cloudHasGoogle = false;
@@ -6265,7 +6253,6 @@
   const settingsDetailTitleKeys = {
     language: "languageHeading",
     buddy: "buddyHeading",
-    icon: "appIconHeading",
     background: "backgroundHeading",
     privacy: "privacyHeading",
   };
@@ -6897,7 +6884,6 @@
       if (key === activeNav) el?.setAttribute("aria-current", "page");
       else el?.removeAttribute("aria-current");
     });
-    popRailNavIcon(map[activeNav]);
     syncTopChrome();
     requestAnimationFrame(() => updateRailIndicator());
   }
@@ -7434,44 +7420,6 @@
   if (els.localeEn) {
     els.localeEn.addEventListener("click", () => saveLocale("en"));
   }
-  if (els.pinguPresetGrid) {
-    els.pinguPresetGrid.addEventListener("click", (e) => {
-      const btn = e.target?.closest?.("[data-puff-color], [data-puff-accessory], [data-puff-hold]");
-      if (!btn) return;
-      if (btn.dataset.puffColor) appearanceDraft.puffColor = btn.dataset.puffColor;
-      if (btn.dataset.puffAccessory) {
-        const name = btn.dataset.puffAccessory;
-        const key = `puff${name[0].toUpperCase()}${name.slice(1)}`;
-        const nextOn = !appearanceDraft[key];
-        appearanceDraft[key] = nextOn;
-        if (nextOn && name === "headphones") appearanceDraft.puffHat = false;
-        if (nextOn && name === "hat") appearanceDraft.puffHeadphones = false;
-      }
-      if (btn.dataset.puffHold) appearanceDraft.puffHold = btn.dataset.puffHold;
-      syncAppearanceFields();
-      commitAppearance();
-    });
-  }
-  if (els.puffBlanketToggle) {
-    els.puffBlanketToggle.addEventListener("change", () => {
-      appearanceDraft.puffBlanket = els.puffBlanketToggle.checked;
-      commitAppearance();
-    });
-  }
-  if (els.puffRandomize) {
-    els.puffRandomize.addEventListener("click", () => {
-      const pick = (items) => items[Math.floor(Math.random() * items.length)];
-      appearanceDraft.puffColor = pick(PUFF_COLORS);
-      appearanceDraft.puffHat = Math.random() > 0.58;
-      appearanceDraft.puffGlasses = Math.random() > 0.68;
-      appearanceDraft.puffHeadphones = !appearanceDraft.puffHat && Math.random() > 0.62;
-      appearanceDraft.puffHold = pick(["none", "laptop", "pillow"]);
-      appearanceDraft.puffBlanket = Math.random() > 0.5;
-      syncAppearanceFields();
-      commitAppearance();
-      puffKit?.play("hop");
-    });
-  }
   if (els.homeBgPreview) {
     els.homeBgPreview.addEventListener("click", () => {
       pickAppearanceImage(els.homeBgUpload);
@@ -7614,7 +7562,8 @@
   }
 
   function updateHomeGreeting() {
-    if (els.homeGreetingLine) els.homeGreetingLine.textContent = homeGreetingSubline();
+    // Leave the line alone while Puff is typing it, or the two texts mix.
+    if (els.homeGreetingLine && !els.homeGreeting?.classList.contains("is-visible")) els.homeGreetingLine.textContent = homeGreetingSubline();
     syncUserCenterProfile();
   }
 
@@ -7652,7 +7601,7 @@
   function showPuffGreeting() {
     if (!els.homeGreeting || isAnyPageOpen() || document.visibilityState !== "visible") return;
     updateHomeGreeting();
-    const greetingText = els.homeGreetingLine?.textContent || "";
+    const greetingText = homeGreetingSubline();
     window.clearTimeout(puffGreetingHideTimer);
     els.homeGreeting.hidden = false;
     requestAnimationFrame(() => {
@@ -8795,6 +8744,7 @@
       });
       root.appendChild(group);
     }
+    window.PuffCrayon?.diary?.();
   }
 
   function openDiaryPage() {
@@ -9364,43 +9314,6 @@
     if (timeDirty) save(state);
   });
 
-  const appIconChoices = Array.from(document.querySelectorAll("[data-app-icon]"));
-  const appIconStatus = document.getElementById("app-icon-status");
-  const nativeIconApi = window.AffirmNative;
-  const setActiveAppIcon = (icon) => {
-    appIconChoices.forEach((button) => {
-      const active = button.dataset.appIcon === icon;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-checked", active ? "true" : "false");
-    });
-  };
-  let currentAppIcon = "default";
-  try {
-    currentAppIcon = nativeIconApi?.getAppIcon?.() || localStorage.getItem("affirm-pingu-app-icon") || "default";
-  } catch {
-    currentAppIcon = localStorage.getItem("affirm-pingu-app-icon") || "default";
-  }
-  setActiveAppIcon(currentAppIcon);
-  appIconChoices.forEach((button) => {
-    button.addEventListener("click", () => {
-      const nextIcon = button.dataset.appIcon || "default";
-      if (!nativeIconApi?.setAppIcon) {
-        localStorage.setItem("affirm-pingu-app-icon", nextIcon);
-        setActiveAppIcon(nextIcon);
-        if (appIconStatus) appIconStatus.textContent = "安装 Android App 后可切换主屏幕图标。";
-        return;
-      }
-      try {
-        nativeIconApi.setAppIcon(nextIcon);
-        localStorage.setItem("affirm-pingu-app-icon", nextIcon);
-        setActiveAppIcon(nextIcon);
-        if (appIconStatus) appIconStatus.textContent = "图标已更新，部分桌面可能需要几秒刷新。";
-      } catch {
-        if (appIconStatus) appIconStatus.textContent = "图标切换失败，请稍后重试。";
-      }
-    });
-  });
-
   window.PuffApp = {
     t: (k, v) => t(k, v),
     getLocale: () => locale,
@@ -9426,6 +9339,14 @@
     setStory: (text) => { if (text) { applyAffirmationUpdate(String(text)); renderActiveBubble(); renderRitualBar(); } },
     setRobotic: (text) => { if (text) { applyRoboticUpdate(String(text)); renderActiveBubble(); renderRitualBar(); } },
     getState: () => state,
+    getPuffLook: () => puffLook(),
+    setPuffLook: (patch) => setPuffLook(patch),
+    canWear: (id) => canWear(id),
+    tagsFor: (text) => classifyAffirmTags(text, state.customTags),
+    tap: () => affirm(),
+    startRitual: (kind) => startRitualSession(kind),
+    cancelRitual: () => completeRitualSession({ cancelled: true }),
+    writeLine: (kind) => openEditPage("", kind),
     getAi: () => ai,
     cloudFetch: (path, opts) => cloudFetch(path, opts),
     setSession: (token, user) => {

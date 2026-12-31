@@ -1,5 +1,5 @@
 /*!
- * 棉棉 Puff · 角色组件 v0.3
+ * 棉棉 Puff · 角色组件 v0.4
  * 不依赖任何框架。浏览器里用 <script src="puff.js"> 后得到 window.Puff；
  * Node / 打包工具里用 require('./puff.js') 或 import Puff from './puff.js'。
  * 样式在 puff.css，必须一起引入。
@@ -18,7 +18,7 @@
   function mix(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
 
   var THEMES = {
-    pink:   mix({ name: '粉色', g1: '#FFF1F6', g2: '#FFC6DA', g3: '#E7A2D2', eye: '#3B2533', hiO: 1, stage: '#FFEFF5', glow: 'rgba(255, 198, 218, 0.55)' }, IND),
+    pink:   mix({ name: '粉色', g1: '#FFF1F6', g2: '#FFC6DA', g3: '#E7A2D2', eye: '#4A0F2A', hiO: 1, stage: '#FFEFF5', glow: 'rgba(255, 198, 218, 0.55)' }, IND),
     white:  mix({ name: '白色', g1: '#FFFFFF', g2: '#F7F4EF', g3: '#D9D8EA', eye: '#2F2B35', hiO: 1, stage: '#EEEBE6', glow: 'rgba(217, 216, 234, 0.6)' }, IND),
     black:  mix({ name: '黑色', g1: '#6E6879', g2: '#3E3946', g3: '#24202B', eye: '#F7EDD2', hiO: 0.35, stage: '#E9E7F0', glow: 'rgba(140, 130, 170, 0.35)' }, GLD),
     blue:   mix({ name: '浅蓝', g1: '#F0FAFF', g2: '#C4E6F8', g3: '#A4C1F0', eye: '#22334B', hiO: 1, stage: '#EAF5FC', glow: 'rgba(164, 193, 240, 0.5)' }, APR),
@@ -44,191 +44,78 @@
     return last;
   }
 
+  /* ---------- 装饰 ----------
+   * 每件装饰占一个位置，同一位置只戴一件：head 头上、face 脸上、back 身后、hold 抱着。
+   * set：free 免费；holiday、fairy 是 Plus 装饰，能不能戴由 App 决定，这里只负责画。
+   * 画稿在 scripts/crayon-art/wear.js，画的位置由 wear.py 写进 BOX，不要手改。 */
+  var ITEMS = {
+    hat: ['head', 'free'], glasses: ['face', 'free'], headphones: ['head', 'free'], blanket: ['back', 'free'], laptop: ['hold', 'free'], pillow: ['hold', 'free'],
+    santa: ['head', 'holiday'], antlers: ['head', 'holiday'], present: ['hold', 'holiday'], pumpkin: ['hold', 'holiday'], witch: ['head', 'holiday'], hearts: ['face', 'holiday'], bunny: ['head', 'holiday'], party: ['head', 'holiday'],
+    wings: ['back', 'fairy'], crown: ['head', 'fairy'], wand: ['hold', 'fairy'], jar: ['hold', 'fairy'], mushroom: ['head', 'fairy'], halo: ['head', 'fairy'], butterfly: ['head', 'fairy'], bow: ['head', 'fairy']
+  };
+  var SLOTS = ['head', 'face', 'back', 'hold'];
+  var BOX = /*boxes*/ {"antlers":{"f":[66,3,128,92]},"blanket":{"b":[-4,93,250,128],"f":[-9,148,258,88]},"bow":{"f":[50,41,97,87]},"bunny":{"f":[85,8,118,92]},"butterfly":{"f":[31,34,189,70]},"crown":{"b":[72,53,116,37],"f":[68,70,126,51]},"glasses":{"f":[38,119,167,63]},"halo":{"b":[80,16,100,25],"f":[55,9,150,56]},"hat":{"f":[76,-1,116,130]},"headphones":{"f":[22,47,205,121]},"hearts":{"f":[38,127,167,48]},"jar":{"f":[70,164,100,86]},"laptop":{"f":[54,152,131,81]},"mushroom":{"f":[60,13,140,108]},"party":{"f":[45,0,173,110]},"pillow":{"f":[50,152,138,88]},"present":{"f":[77,166,86,69]},"pumpkin":{"f":[74,159,92,76]},"santa":{"f":[73,17,145,111]},"wand":{"f":[177,63,78,147]},"wings":{"b":[-23,6,291,209]},"witch":{"f":[51,10,160,118]}} /*end*/;
+  // 棉棉的手：抱着的东西由两只手压住（画布坐标，中心点和大小）
+  var PAWS = {
+    laptop: [[66, 203, 15, 11, 24], [174, 202, 15, 11, -24]], pillow: [[66, 205, 16, 12, 30], [175, 197, 16, 12, -30]],
+    pumpkin: [[79, 208, 14, 11, 34], [161, 207, 14, 11, -34]], present: [[82, 211, 14, 11, 30], [158, 210, 14, 11, -30]],
+    jar: [[86, 210, 14, 11, 30], [154, 209, 14, 11, -30]], wand: [[192, 188, 14, 12, -20]]
+  };
+
   function normalize(o) {
     o = o || {};
-    var hold = o.hold === 'laptop' || o.hold === 'pillow' ? o.hold : 'none';
-    return {
-      color: THEMES[o.color] ? o.color : 'pink',
-      hat: !!o.hat, glasses: !!o.glasses, headphones: !!o.headphones, blanket: !!o.blanket,
-      hold: hold
-    };
+    var out = { color: THEMES[o.color] ? o.color : 'pink' };
+    SLOTS.forEach(function (s) { out[s] = ITEMS[o[s]] && ITEMS[o[s]][0] === s ? o[s] : 'none'; });
+    // 旧写法 { hat: true, glasses: true, headphones: true, blanket: true } 仍然可用
+    if (out.head === 'none') out.head = o.headphones ? 'headphones' : o.hat ? 'hat' : 'none';
+    if (out.face === 'none' && o.glasses) out.face = 'glasses';
+    if (out.back === 'none' && o.blanket) out.back = 'blanket';
+    // bust：只要头和脸，用在标签栏、头像这类小地方
+    if (o.bust) { out.hold = 'none'; out.back = 'none'; }
+    return out;
   }
 
   function visibility(o) {
     var asleep = o.hold === 'pillow';
-    return {
-      hat: show(o.hat), glasses: show(o.glasses), headphones: show(o.headphones),
-      laptop: show(o.hold === 'laptop'), pillow: show(asleep), blanket: show(o.blanket),
-      hands: show(o.hold !== 'none'),
-      awake: show(!asleep), sleep: show(asleep), squeeze: 'none'
-    };
+    return { awake: show(!asleep), sleep: show(asleep), squeeze: 'none' };
   }
 
-  function svgBody(c, gid, v) {
-    return `
-<defs>
-<linearGradient id="${gid}b" gradientUnits="userSpaceOnUse" x1="50" y1="40" x2="190" y2="225"><stop offset="0" style="stop-color: ${c.g1}"></stop><stop offset="0.55" style="stop-color: ${c.g2}"></stop><stop offset="1" style="stop-color: ${c.g3}"></stop></linearGradient>
-<linearGradient id="${gid}a" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" style="stop-color: ${c.acc}"></stop><stop offset="1" style="stop-color: ${c.accD}"></stop></linearGradient>
-<linearGradient id="pfHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-w5"></stop><stop offset="0.7" class="s-w0"></stop></linearGradient>
-<radialGradient id="pfBall" cx="0.35" cy="0.3" r="0.7"><stop offset="0" class="s-w7"></stop><stop offset="1" class="s-w0"></stop></radialGradient>
-<filter id="pfS1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"></feGaussianBlur></filter>
-<filter id="pfS4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
-<filter id="pfS9" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
-</defs>
-<g filter="url(#pfS9)" opacity="0.35">
-<ellipse cx="120" cy="150" rx="88" ry="66" fill="${c.g2}"></ellipse>
-<circle cx="120" cy="84" r="38" fill="${c.g2}"></circle>
-</g>
-<ellipse cx="120" cy="152" rx="80" ry="60" fill="url(#${gid}b)"></ellipse>
-<circle class="pf-bump pf-d3" cx="120" cy="84" r="36" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d2" cx="80" cy="104" r="32" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d4" cx="160" cy="100" r="33" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d1" cx="54" cy="142" r="28" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d5" cx="186" cy="140" r="28" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d7" cx="66" cy="186" r="26" fill="url(#${gid}b)"></circle>
-<circle class="pf-bump pf-d6" cx="174" cy="186" r="26" fill="url(#${gid}b)"></circle>
-<mask id="${gid}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-<ellipse cx="120" cy="152" rx="80" ry="60" fill="#FFFFFF"></ellipse>
-<circle class="pf-bump pf-d3" cx="120" cy="84" r="36" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d2" cx="80" cy="104" r="32" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d4" cx="160" cy="100" r="33" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d1" cx="54" cy="142" r="28" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d5" cx="186" cy="140" r="28" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d7" cx="66" cy="186" r="26" fill="#FFFFFF"></circle>
-<circle class="pf-bump pf-d6" cx="174" cy="186" r="26" fill="#FFFFFF"></circle>
-</mask>
-<g mask="url(#${gid}m)">
-<ellipse cx="150" cy="262" rx="140" ry="84" fill="${c.g3}" opacity="0.45"></ellipse>
-<g opacity="${c.hiO}"><ellipse cx="96" cy="64" rx="70" ry="44" fill="#FFFFFF" opacity="0.32"></ellipse></g>
-</g>
-<g opacity="${c.hiO}">
-<path class="pf-spec" stroke="#FFFFFF" opacity="0.85" d="M86,72 Q97,58 114,54"></path>
-<circle cx="125" cy="53.5" r="2.4" fill="#FFFFFF" opacity="0.85"></circle>
-</g>
+  /* 蜡笔版（docs/design/crayon-style.md 第 8 节）：身体和每件装饰都是蜡笔画，按前后分层叠起来。
+   * pf- 类名是动画挂钩，不能改名。 */
+  var ART = 'assets/crayon/puff_';
+  function piece(id, side) {
+    var b = BOX[id] && BOX[id][side];
+    return b ? '<g class="pf-w pf-w-' + id + '"><image href="assets/crayon/w_' + id + '_' + side + '.webp" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '"></image></g>' : '';
+  }
+  // 手是从身体那张画里剪下来的，颜色和颗粒自然一致
+  function paws(id, gid, color) {
+    return (PAWS[id] || []).map(function (p, i) {
+      var k = gid + 'p' + i, t = 'rotate(' + p[4] + ' ' + p[0] + ' ' + p[1] + ')', e = '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" transform="' + t + '"';
+      return '<g class="pf-paw"><g transform="translate(1.5 3)" opacity=".2">' + e + ' fill="#5A1238"></ellipse></g><clipPath id="' + k + '">' + e + '></ellipse></clipPath><g clip-path="url(#' + k + ')"><image href="' + ART + color + '.webp" x="' + (p[0] - 100) + '" y="' + (p[1] - 178) + '" width="240" height="240"></image></g>' +
+        e + ' fill="none" stroke="#5A1238" stroke-opacity=".26" stroke-width="1.8"></ellipse></g>';
+    }).join('');
+  }
+  function svgBody(c, gid, v, o) {
+    return `${piece(o.back, 'b')}${piece(o.head, 'b')}
+<image class="pf-art" href="${ART}${o.color}.webp" width="240" height="240"></image>
 <ellipse class="pf-patch" cx="120" cy="152" rx="62" ry="42" fill="#FFFFFF"></ellipse>
 <g class="pf-g-awake" display="${v.awake}">
 <g class="pf-eyes">
-<g transform="translate(102 146)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="6.5" ry="8.5" fill="${c.eye}"></ellipse></g></g>
-<g transform="translate(138 146)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="6.5" ry="8.5" fill="${c.eye}"></ellipse></g></g>
+<g transform="translate(100 148)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="8" ry="11.5" fill="${c.eye}"></ellipse></g></g>
+<g transform="translate(140 146)"><g class="pf-eye"><ellipse cx="0" cy="0" rx="8" ry="11.5" fill="${c.eye}"></ellipse></g></g>
 </g>
 </g>
 <g class="pf-g-squeeze" display="${v.squeeze}">
-<path class="pf-ln" stroke="${c.eye}" d="M95,140 L107,146 L95,152"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M145,140 L133,146 L145,152"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M90,151 Q100,137 110,150"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M130,150 Q140,136 150,149"></path>
 </g>
 <g class="pf-g-sleep" display="${v.sleep}">
-<path class="pf-ln" stroke="${c.eye}" d="M95,147 Q102,152.5 109,147"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M131,147 Q138,152.5 145,147"></path>
-<text x="178" y="80" class="pf-z" fill="#9A93A6">z</text>
-<text x="196" y="60" class="pf-z pf-z2" fill="#9A93A6">z</text>
+<path class="pf-ln" stroke="${c.eye}" d="M90,146 Q100,157 110,147"></path>
+<path class="pf-ln" stroke="${c.eye}" d="M130,146 Q140,157 150,145"></path>
+<text x="178" y="80" class="pf-z" fill="currentColor">z</text>
+<text x="196" y="60" class="pf-z pf-z2" fill="currentColor">z</text>
 </g>
-<g class="pf-g-glasses" display="${v.glasses}">
-<g transform="translate(100 146) scale(1.28)">
-<path d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z" fill="#FFFFFF" opacity="0.28"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z"></path>
-<path class="pf-ln" stroke="#FFFFFF" opacity="0.8" d="M-9,-3 Q-8,-7 -4,-8"></path>
-</g>
-<g transform="translate(140 146) scale(1.28)">
-<path d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z" fill="#FFFFFF" opacity="0.28"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M-12,8 A6,6 0 0 1 -14,-1 A7,7 0 0 1 -6,-11 A8,8 0 0 1 6,-11 A7,7 0 0 1 14,-1 A6,6 0 0 1 12,8 Q0,13 -12,8 Z"></path>
-<path class="pf-ln" stroke="#FFFFFF" opacity="0.8" d="M-9,-3 Q-8,-7 -4,-8"></path>
-</g>
-<path class="pf-ln" stroke="${c.eye}" d="M117.5,142 Q120,139.5 122.5,142"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M82.5,142 L66,136"></path>
-<path class="pf-ln" stroke="${c.eye}" d="M157.5,142 L174,136"></path>
-</g>
-<g class="pf-g-blanket" display="${v.blanket}">
-<ellipse cx="70" cy="170" rx="10" ry="34" fill="#1A1020" opacity="0.1" filter="url(#pfS4)"></ellipse>
-<ellipse cx="170" cy="170" rx="10" ry="34" fill="#1A1020" opacity="0.1" filter="url(#pfS4)"></ellipse>
-<path d="M50,120 Q38,124 30,150 Q22,190 30,226 Q78,236 124,228 Q110,204 92,190 Q66,170 50,120 Z" fill="${c.accS}"></path>
-<path d="M50,120 Q38,124 30,150 Q22,190 30,226 Q78,236 124,228 Q110,204 92,190 Q66,170 50,120 Z" fill="url(#pfHi)"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M44,140 Q40,180 52,222"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M62,160 Q64,196 84,226"></path>
-<path d="M190,120 Q202,124 210,150 Q218,190 210,226 Q162,236 116,228 Q130,204 148,190 Q174,170 190,120 Z" fill="${c.accS}"></path>
-<path d="M190,120 Q202,124 210,150 Q218,190 210,226 Q162,236 116,228 Q130,204 148,190 Q174,170 190,120 Z" fill="url(#pfHi)"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M196,140 Q200,180 188,222"></path>
-<path class="pf-fold" stroke="${c.accSD}" d="M178,160 Q176,196 156,226"></path>
-<path class="pf-fold" stroke="#FFFFFF" opacity="0.7" d="M148,191 Q174,170 189,123"></path>
-<path transform="translate(186 196) scale(1.3)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-<path transform="translate(164 214)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-</g>
-<g class="pf-g-laptop" display="${v.laptop}">
-<defs><radialGradient id="pfAlu" cx="0.3" cy="0.25" r="0.95"><stop offset="0" class="s-a1"></stop><stop offset="0.55" class="s-a2"></stop><stop offset="1" class="s-a3"></stop></radialGradient><linearGradient id="pfDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-d1"></stop><stop offset="1" class="s-d2"></stop></linearGradient></defs>
-<ellipse cx="124" cy="174" rx="50" ry="7" fill="#1A1020" opacity="0.18" filter="url(#pfS4)"></ellipse>
-<ellipse cx="120" cy="229" rx="72" ry="4" fill="#1A1020" opacity="0.16" filter="url(#pfS4)"></ellipse>
-<path d="M64,211 L176,211 L187,220 L53,220 Z" fill="url(#pfDeck)"></path>
-<path d="M53,220 L187,220 L187,223.5 Q187,226 184.5,226 L55.5,226 Q53,226 53,223.5 Z" fill="#A4A7B6"></path>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.8" d="M66,212 L174,212"></path>
-<rect x="78" y="208" width="84" height="5" rx="2" fill="#8E91A2"></rect>
-<rect x="76" y="166" width="88" height="46" rx="9" fill="#9EA1B1"></rect>
-<rect x="76" y="164" width="86" height="46" rx="9" fill="url(#pfAlu)"></rect>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.9" d="M84,165.5 L150,165.5"></path>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.7" d="M77.5,172 L77.5,196"></path>
-<ellipse cx="96" cy="176" rx="14" ry="5" transform="rotate(-18 96 176)" fill="#FFFFFF" opacity="0.55" filter="url(#pfS1)"></ellipse>
-<path transform="translate(119 187) scale(2.4)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-<path transform="translate(118.5 186.3) scale(1.2)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="#FFFFFF" opacity="0.45"></path>
-</g>
-<g class="pf-g-pillow" display="${v.pillow}">
-<g transform="rotate(-7 120 196)">
-<ellipse cx="120" cy="170" rx="52" ry="5" fill="#1A1020" opacity="0.12" filter="url(#pfS4)"></ellipse>
-<rect x="66" y="168" width="108" height="58" rx="26" fill="#FFF7EA"></rect>
-<rect x="66" y="168" width="108" height="58" rx="26" fill="url(#pfHi)"></rect>
-<path d="M126,186 A12,12 0 1 0 132,206 A10,10 0 1 1 126,186 Z" fill="${c.acc}"></path>
-<path transform="translate(148 184) scale(1.4)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-<path transform="translate(94 210)" d="M0,-3.5 Q0.6,-0.6 3.5,0 Q0.6,0.6 0,3.5 Q-0.6,0.6 -3.5,0 Q-0.6,-0.6 0,-3.5 Z" fill="${c.acc}"></path>
-</g>
-</g>
-<g class="pf-g-hands" display="${v.hands}">
-<mask id="${gid}h" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-<path d="M48,176 C50,196 62,206 78,205 C88,204 92,196 88,190 C84,184 74,186 66,180 C60,176 56,170 52,168 Z" fill="#FFFFFF"></path>
-<path d="M192,176 C190,196 178,206 162,205 C152,204 148,196 152,190 C156,184 166,186 174,180 C180,176 184,170 188,168 Z" fill="#FFFFFF"></path>
-</mask>
-<path d="M48,176 C50,196 62,206 78,205 C88,204 92,196 88,190 C84,184 74,186 66,180 C60,176 56,170 52,168 Z" fill="url(#${gid}b)"></path>
-<path d="M192,176 C190,196 178,206 162,205 C152,204 148,196 152,190 C156,184 166,186 174,180 C180,176 184,170 188,168 Z" fill="url(#${gid}b)"></path>
-<g mask="url(#${gid}h)">
-<ellipse cx="150" cy="262" rx="140" ry="84" fill="${c.g3}" opacity="0.45"></ellipse>
-</g>
-</g>
-<g class="pf-g-hat" display="${v.hat}">
-<ellipse cx="120" cy="115" rx="54" ry="7" fill="#1A1020" opacity="0.14" filter="url(#pfS4)"></ellipse>
-<g transform="rotate(-6 120 90)">
-<circle cx="131" cy="36" r="12" fill="#FFF8EC"></circle>
-<circle cx="131" cy="36" r="12" fill="url(#pfBall)"></circle>
-<path d="M70,108 C66,58 92,42 120,42 C148,42 174,58 170,106 Z" fill="url(#${gid}a)"></path>
-<ellipse cx="102" cy="62" rx="16" ry="8" transform="rotate(-20 102 62)" fill="#FFFFFF" opacity="0.45" filter="url(#pfS4)"></ellipse>
-<path class="pf-rib" stroke="#FFFFFF" d="M98,48 Q92,76 94,102"></path>
-<path class="pf-rib" stroke="#FFFFFF" d="M120,43 L120,100"></path>
-<path class="pf-rib" stroke="#FFFFFF" d="M142,48 Q148,76 146,102"></path>
-<path d="M64,101 Q120,86 176,99 Q179,108 176,117 Q120,104 64,121 Q61,111 64,101 Z" fill="${c.accD}"></path>
-<path d="M64,101 Q120,86 176,99 Q179,108 176,117 Q120,104 64,121 Q61,111 64,101 Z" fill="url(#pfHi)"></path>
-</g>
-</g>
-<g class="pf-g-headphones" display="${v.headphones}">
-<defs><radialGradient id="${gid}Pearl" cx="0.35" cy="0.3" r="0.85"><stop offset="0" class="s-p1"></stop><stop offset="0.55" class="s-p3"></stop><stop offset="1" class="s-p2"></stop></radialGradient><linearGradient id="${gid}Shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-p3"></stop><stop offset="1" class="s-p4"></stop></linearGradient></defs>
-<path class="pf-tube" stroke="#1A1020" opacity="0.12" filter="url(#pfS1)" d="M46,126 C40,86 72,50 120,48 C168,50 200,86 194,126"></path>
-<path class="pf-tube" stroke="#B9BAC8" d="M44,120 C38,80 70,44 120,42 C170,44 202,80 196,120"></path>
-<path class="pf-tube2" stroke="#ECECF2" d="M44,119 C38,79 70,43 120,41 C170,43 202,79 196,119"></path>
-<path class="pf-band2" stroke="#FFFFFF" d="M52,92 C62,64 86,47 120,43"></path>
-<rect x="39" y="110" width="7" height="14" rx="3.5" fill="url(#${gid}Shell)"></rect>
-<rect x="194" y="110" width="7" height="14" rx="3.5" fill="url(#${gid}Shell)"></rect>
-<ellipse cx="50" cy="146" rx="14" ry="20" fill="#1A1020" opacity="0.2" filter="url(#pfS4)"></ellipse>
-<ellipse cx="190" cy="146" rx="14" ry="20" fill="#1A1020" opacity="0.2" filter="url(#pfS4)"></ellipse>
-<ellipse cx="52" cy="140" rx="6.5" ry="18" fill="${c.accSD}"></ellipse>
-<ellipse cx="54" cy="139" rx="4.5" ry="15.5" fill="${c.accS}"></ellipse>
-<ellipse cx="37" cy="141" rx="14" ry="21" fill="url(#${gid}Shell)"></ellipse>
-<ellipse cx="42" cy="140" rx="14" ry="20.5" fill="url(#${gid}Pearl)"></ellipse>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.95" d="M31,128 Q34,121 40,120"></path>
-<ellipse class="pf-ring" cx="42" cy="140" rx="9.5" ry="15" stroke="${c.acc}" opacity="0.5"></ellipse>
-<ellipse cx="37" cy="131" rx="3.4" ry="5" transform="rotate(-15 37 131)" fill="#FFFFFF" opacity="0.95"></ellipse>
-<circle cx="40" cy="154" r="1.8" fill="${c.accD}"></circle>
-<ellipse cx="188" cy="140" rx="6.5" ry="18" fill="${c.accSD}"></ellipse>
-<ellipse cx="186" cy="139" rx="4.5" ry="15.5" fill="${c.accS}"></ellipse>
-<ellipse cx="203" cy="141" rx="14" ry="21" fill="url(#${gid}Shell)"></ellipse>
-<ellipse cx="198" cy="140" rx="14" ry="20.5" fill="url(#${gid}Pearl)"></ellipse>
-<path class="pf-band2" stroke="#FFFFFF" opacity="0.95" d="M187,128 Q190,121 196,120"></path>
-<ellipse class="pf-ring" cx="198" cy="140" rx="9.5" ry="15" stroke="${c.acc}" opacity="0.5"></ellipse>
-<ellipse cx="193" cy="131" rx="3.4" ry="5" transform="rotate(-15 193 131)" fill="#FFFFFF" opacity="0.95"></ellipse>
-</g>
+${piece(o.face, 'f')}${piece(o.back, 'f')}${piece(o.hold, 'f')}${paws(o.hold, gid, o.color)}${piece(o.head, 'f')}
 `;
   }
   function particleSVG(c, gid) {
@@ -274,7 +161,7 @@
 
   /**
    * 生成一张角色 SVG 字符串（不带动画）。
-   * opts: { color, hat, glasses, headphones, blanket, hold: 'none'|'laptop'|'pillow', eyes: 'auto'|'squeeze', standalone: bool }
+   * opts: { color, head, face, back, hold, bust: bool, eyes: 'auto'|'squeeze', standalone: bool }，可选的装饰见 ITEMS
    * standalone=true 时自带样式，可以直接存成 .svg 文件或当 <img> 用。
    */
   function renderSVG(opts) {
@@ -286,7 +173,7 @@
     var standalone = !!(opts && opts.standalone);
     return '<svg xmlns="http://www.w3.org/2000/svg" class="pf-svg" viewBox="0 0 240 240" ' +
       (standalone ? 'width="240" height="240" role="img" aria-label="棉棉"' : 'aria-hidden="true"') + '>' +
-      (standalone ? STATIC_STYLE : '') + svgBody(c, gid, v) + '</svg>';
+      (standalone ? STATIC_STYLE : '') + svgBody(c, gid, v, o) + '</svg>';
   }
 
   /** 单个掉落棉花团的 SVG 字符串。 */
@@ -300,7 +187,7 @@
   /**
    * 把棉棉挂到一个容器里。
    * options:
-   *   color, hat, glasses, headphones, blanket, hold   外观
+   *   color, head, face, back, hold   外观
    *   mode: 'normal' | 'count'                          点击模式
    *   size: 420                                          角色尺寸（px）
    *   autoPlay: true                                     发呆时自动随机做动作
@@ -359,6 +246,7 @@
       rootEl.style.setProperty('--pf-glow', c.glow);
       el.bg.innerHTML = decorHTML(c);
       el.breathe.innerHTML = renderSVG(look);
+      rootEl.classList.toggle('pf-wide', look.back !== 'none' || look.hold === 'wand'); // 比身体宽的装饰，整体缩一点，免得碰到屏幕边
       el.breathe.className = 'pf-breathe' + (look.hold === 'pillow' ? ' slow' : '');
       var p = particleSVG(c, gid + 'c');
       pool.forEach(function (s) { s.el.innerHTML = p; });
@@ -450,7 +338,7 @@
       play: play,
       /** 模拟一次点击（等同用户点角色） */
       tap: onTap,
-      /** 改外观，传哪些改哪些：{ color, hat, glasses, headphones, blanket, hold } */
+      /** 改外观，传哪些改哪些：{ color, head, face, back, hold } */
       set: function (patch) {
         var next = {}, k;
         for (k in look) next[k] = look[k];
@@ -482,12 +370,15 @@
   }
 
   return {
-    version: '0.3.0',
+    version: '0.4.0',
     create: create,
     renderSVG: renderSVG,
     renderCottonSVG: renderCottonSVG,
     THEMES: THEMES,
     COLORS: COLORS,
+    ITEMS: ITEMS,
+    SLOTS: SLOTS,
+    normalize: normalize,
     DURATIONS: DURATIONS,
     TAP_WEIGHTS: TAP_WEIGHTS,
     IDLE_WEIGHTS: IDLE_WEIGHTS
