@@ -281,11 +281,18 @@ body.cr[data-cr="summary"] .cr-leave { display: none !important; }
 .cr-paper .cr-canvas { flex: none; }
 .cr-paper .cr-tape { left: 50%; top: -15px; width: 92px; height: 29px; margin-left: -46px; transform: rotate(-3deg); z-index: 1; }
 .cr-caption { flex: 1; min-height: 0; display: grid; place-content: center; text-align: center; overflow: hidden; font-family: var(--cr-head); font-weight: 800; font-stretch: 75%; letter-spacing: -0.03em; line-height: 1; font-size: 36px; text-wrap: balance; padding-top: 6px; }
-.cr-practice.is-visual .cr-paper { cursor: default; touch-action: auto; }
-.cr-practice.is-visual .cr-canvas { width: var(--vis-art, 46%); margin: 0 auto; }
-.cr-practice.is-visual .cr-caption { display: block; overflow-y: auto; text-align: left; font-family: var(--cr-text); font-weight: 500; font-stretch: 100%; letter-spacing: 0; line-height: 1.5; font-size: 17px; padding: 8px 6px; user-select: text; }
-.cr-practice.is-visual .cr-caption > :first-child { margin-top: 0; }
-.cr-practice.is-visual .cr-caption :is(p, li, h1, h2, h3, strong) { color: var(--cr-dark); }
+.cr-breath { display: none; position: absolute; left: 22px; top: calc(var(--cr-top) + 12px); margin: 0; color: #fff; font-family: var(--cr-head); font-weight: 800; font-stretch: 75%; letter-spacing: -0.03em; font-size: 46px; line-height: 1; }
+body.cr[data-cr="running"] .is-visual .cr-breath { display: block; }
+.cr-caption.is-new { animation: cr-scene 0.7s ease-out; }
+@keyframes cr-scene { from { opacity: 0; transform: translateY(8px); } }
+/* eyes closed, breathing in for four seconds and out for six */
+body.cr[data-cr="running"] .stage:has(.is-visual) :is(.pf-g-awake, .pf-g-squeeze) { display: none !important; }
+body.cr[data-cr="running"] .stage:has(.is-visual) .pf-g-sleep { display: inline !important; }
+body.cr[data-cr="running"] .stage:has(.is-visual) #puff-kit-host { transform: scale(1.07); transform-origin: 50% 90%; transition: transform 4s ease-in-out; }
+body.cr[data-cr="running"] .stage:has(.is-visual.is-out) #puff-kit-host { transform: none; transition-duration: 5.6s; }
+body.cr[data-cr="running"] .stage:has(.is-visual) :is(.pf-hop, .pf-breathe, .pf-shadow) { animation: none !important; }
+body.cr[data-cr="running"] .stage:has(.is-visual) .pf-z { display: none; }
+@media (prefers-reduced-motion: reduce) { body.cr[data-cr="running"] .stage:has(.is-visual) #puff-kit-host { transform: none; } }
 .cr-prac-hint { position: absolute; left: 50%; bottom: calc(max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) * 0.4 + 14px); z-index: 5; width: max-content; max-width: calc(100% - 140px); box-sizing: border-box; padding: 9px clamp(8px, 3.4vw, 16px) 8px; background: #fff; color: var(--cr-dark); font-size: clamp(16px, calc(14vw - 33px), 22px); line-height: 1; text-align: center; transform: translateX(-50%) rotate(-1.5deg); }
 .is-full .cr-prac-hint { display: none; }
 body.cr[data-cr="summary"] .cr-prac-hint { display: none; }
@@ -307,7 +314,7 @@ body.cr.theme-v2 #ritual-session-timer { font-family: var(--cr-text); font-size:
 body.cr #ritual-session .task-timer-row .task-timer-unit { display: none; }
 body.cr #ritual-bar[data-kind="visual"] #ritual-tap-counter { display: none; }
 body.cr #ritual-bar[data-kind="visual"] .task-timer-block { flex-direction: row; }
-body.cr.theme-v2 #ritual-bar[data-kind="visual"] #ritual-session-timer { font-family: var(--cr-head); font-stretch: 75%; font-weight: 800; font-size: 92px; letter-spacing: -0.03em; line-height: 0.9; }
+body.cr #ritual-bar[data-kind="visual"] #ritual-session .task-running-mid { top: calc(var(--cr-top) + 72px); }
 body.cr #ritual-bar[data-kind="visual"] .task-timer-row { height: auto; }
 body.cr #ritual-session .task-run-actions { position: absolute; left: 18px; right: 18px; bottom: calc(max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) * 0.4 + 10px); width: auto; display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 0; z-index: 5; }
 body.cr.theme-v2 #ritual-bar :is(#ritual-session-cancel, #ritual-session-finish) { flex: 0 0 48px; width: 48px; min-width: 0; height: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 50% !important; position: relative; overflow: hidden; background: #fff !important; color: var(--cr-dark) !important; font-size: 0 !important; transition: flex-grow 0.6s var(--cr-spring), background 0.3s, transform 0.5s var(--cr-bounce); }

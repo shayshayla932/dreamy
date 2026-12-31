@@ -24,7 +24,7 @@
       openLine: "Change today’s line",
       of: `of ${STROKES} strokes`, extra: "strokes, all colored in", left: "left",
       p0: "Say it, then tap the page", p1: "One line, one stroke", p2: "Look, it’s getting light", p3: "Almost there", p4: "All colored in. Stay if you like",
-      v0: "Picture it already done", sheet: (n) => `Coloring page, ${n} of ${STROKES} strokes`,
+      v0: "Picture it already done", breatheIn: "Breathe in", breatheOut: "Breathe out", nextLine: "Next line", sheet: (n) => `Coloring page, ${n} of ${STROKES} strokes`,
       leave: "Leave practice", done: "All\ncolored in", donePart: "Nicely\ncolored", doneVis: "You were\nalready there", doneSub: (n) => (n === 1 ? "Once, and Puff heard it." : `${n} times, and\nPuff heard every one.`), doneSubVis: "Quiet time, kept.\nSaid it aloud? Count it.", keep: "Keep today’s sticker", toJournal: "Write a line in your journal",
       daysTitle: (n) => (n === 1 ? "1 day\ncolored in" : `${n} days\ncolored in`), daysZero: "Your first day\nis still blank",
       journaled: "Journaled", days: "Days", settings: "Settings",
@@ -48,7 +48,7 @@
       openLine: "换一句今天的话",
       of: `/ ${STROKES} 笔`, extra: "笔，已经涂满", left: "剩余",
       p0: "说一遍，点一下画纸", p1: "每说一遍，就涂一笔", p2: "看，天慢慢亮了", p3: "快涂满了", p4: "涂满啦，想待多久都可以",
-      v0: "闭上眼睛，你已经在那里了", sheet: (n) => `涂色画，${STROKES} 笔中的第 ${n} 笔`,
+      v0: "想象它已经实现", breatheIn: "吸气", breatheOut: "呼气", nextLine: "下一句", sheet: (n) => `涂色画，${STROKES} 笔中的第 ${n} 笔`,
       leave: "离开练习", done: "全部\n涂满了", donePart: "涂得\n真好看", doneVis: "你已经\n去过那里了", doneSub: (n) => `你说了 ${n} 遍\n棉棉每一遍都听见了`, doneSubVis: "这段安静已经收好\n说出声了？可以记上", keep: "收下今天的贴纸", toJournal: "去日记里写一句",
       daysTitle: (n) => `涂满了\n${n} 天`, daysZero: "第一天\n还是空白的",
       journaled: "写过日记", days: "足迹", settings: "设置",
@@ -332,11 +332,11 @@
       <div class="cr-bg cr-bg-night" aria-hidden="true"></div><div class="cr-bg cr-bg-dawn" aria-hidden="true"></div><div class="cr-bg cr-bg-morning" aria-hidden="true"></div>
       <button type="button" class="cr-round cr-leave cr-press">${icon(ICON.close)}</button>
       <svg class="cr-doodle cr-wx cr-done-marks" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path pathLength="1" stroke="#F2413B" stroke-width="8" d="M30,250 L50,272"></path><path pathLength="1" stroke="#F2413B" stroke-width="8" d="M14,344 L42,346"></path><path pathLength="1" stroke="#F2413B" stroke-width="8" d="M28,436 L50,420"></path><path pathLength="1" stroke="#2F55E8" stroke-width="8" d="M364,262 L346,282"></path><path pathLength="1" stroke="#2F55E8" stroke-width="8" d="M380,350 L352,350"></path><path pathLength="1" stroke="#2F55E8" stroke-width="8" d="M368,440 L346,424"></path></svg>
-      <h1 class="cr-done-title"></h1><p class="cr-done-sub"></p>
+      <p class="cr-breath" aria-hidden="true"></p><h1 class="cr-done-title"></h1><p class="cr-done-sub"></p>
       <div class="cr-paper"><div class="cr-tape" aria-hidden="true"></div><div class="cr-canvas"></div><div class="cr-caption"></div></div>
       <p class="cr-hand cr-prac-hint" aria-live="polite"></p>`;
     dock.prepend(el);
-    prac = { el, sheet: makeSheet($(".cr-canvas", el)), paper: $(".cr-paper", el), cap: $(".cr-caption", el), dawn: $(".cr-bg-dawn", el), hint: $(".cr-prac-hint", el), title: $(".cr-done-title", el), sub: $(".cr-done-sub", el), leave: $(".cr-leave", el) };
+    prac = { el, sheet: makeSheet($(".cr-canvas", el)), paper: $(".cr-paper", el), cap: $(".cr-caption", el), dawn: $(".cr-bg-dawn", el), hint: $(".cr-prac-hint", el), breath: $(".cr-breath", el), title: $(".cr-done-title", el), sub: $(".cr-done-sub", el), leave: $(".cr-leave", el) };
     prac.leave.addEventListener("click", () => wipe("home", () => app()?.cancelRitual?.()));
     // finished page: keep the sticker, or keep it and go straight to the journal
     const keep = $("#summary-confirm");
@@ -355,6 +355,7 @@
     prac.paper.tabIndex = 0;
     prac.paper.setAttribute("role", "button");
     prac.paper.addEventListener("pointerdown", (e) => {
+      if (document.body.dataset.cr === "running" && kind() === "visual") { nextScene(); return; }
       if (document.body.dataset.cr !== "running" || kind() !== "robotic" || (e.pointerType === "mouse" && e.button)) return;
       app()?.tap?.();
       stop();
@@ -366,7 +367,8 @@
     prac.paper.addEventListener("keydown", (e) => {
       if (e.key !== " " && e.key !== "Enter") return;
       e.preventDefault();
-      if (kind() === "robotic" && document.body.dataset.cr === "running") app()?.tap?.();
+      if (document.body.dataset.cr !== "running") return;
+      if (kind() === "visual") nextScene(); else app()?.tap?.();
     });
     prac.stop = stop;
   }
@@ -387,9 +389,10 @@
       prac.sub.innerHTML = br(vis ? c("doneSubVis") : c("doneSub", s));
       if (prac.keep) { prac.keep.textContent = c("keep"); prac.more.textContent = c("toJournal"); }
     }
+    if (vis && st === "running") paintScene();
     const art = vis ? "sea" : artFor(line);
     prac.sheet.set(art, strokes);
-    prac.paper.setAttribute("aria-label", c("sheet", Math.min(strokes, STROKES)));
+    prac.paper.setAttribute("aria-label", vis && st === "running" ? `${prac.script || ""} ${c("nextLine")}` : c("sheet", Math.min(strokes, STROKES)));
     const t = Math.max(0, Math.min(1, (strokes / STROKES - 0.25) / 0.65));
     prac.dawn.style.opacity = String(t * t * (3 - 2 * t));
     prac.el.closest("#task-dock").classList.toggle("is-full", st === "running" && !vis && n >= STROKES);
@@ -400,17 +403,44 @@
     prac.leave.setAttribute("aria-label", c("leave"));
     if (n > 0 && !vis) { rememberArt(art); rememberLine(line); }
   }
+  /* Visualize: the script is read one line per breath. Everything follows the
+     app's own countdown, so pausing the timer pauses the breathing and the lines too. */
+  const BREATH = 10;
+  function readScript() {
+    const box = document.createElement("div");
+    box.innerHTML = $("#ritual-session-body")?.innerHTML || "";
+    const blocks = [...box.querySelectorAll("p, li, h1, h2, h3, h4")].filter((x) => !x.querySelector("p, li"));
+    const text = (blocks.length ? blocks.map((x) => x.textContent) : [box.textContent]).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    prac.script = text.join(" ");
+    const cut = (t) => t.match(/[^.!?。！？]+[.!?。！？]*["”’」]*/g) || [t];
+    const short = (t) => (t.length > 90 ? t.match(/.{1,80}(?:[,;:，；：—]\s*|\s|$)|.{1,80}/g) : [t]);
+    prac.scenes = text.flatMap(cut).flatMap(short).map((t) => t.trim()).filter((t) => /[\p{L}\p{N}]/u.test(t));
+    prac.skip = 0; prac.scene = -1;
+  }
+  function paintScene() {
+    if (!prac.scenes?.length) return;
+    const gone = Math.max(0, 600 - secondsLeft());
+    prac.breath.textContent = c(gone % BREATH < 4 ? "breatheIn" : "breatheOut");
+    prac.el.classList.toggle("is-out", gone % BREATH >= 4);
+    const i = (Math.floor(gone / BREATH) + prac.skip) % prac.scenes.length;
+    if (i === prac.scene) return;
+    prac.scene = i;
+    prac.cap.textContent = prac.scenes[i];
+    fit(prac.cap, 34, 15, prac.cap.clientHeight);
+    prac.cap.classList.remove("is-new"); void prac.cap.offsetWidth; prac.cap.classList.add("is-new");
+  }
+  function nextScene() { if (prac.scenes?.length > 1) { prac.skip += 1; paintScene(); } }
   function secondsLeft() {
     const [m, s] = String($("#ritual-session-timer")?.textContent || "10:00").split(":").map(Number);
     return (m || 0) * 60 + (s || 0);
   }
   function enterPractice() {
-    prac.cap.innerHTML = kind() === "visual" ? $("#ritual-session-body")?.innerHTML || "" : esc(currentLine() || c("emptyLine"));
+    const vis = kind() === "visual";
+    if (vis && document.body.dataset.cr === "running") readScript();
+    prac.cap.textContent = vis ? c("v0") : currentLine() || c("emptyLine");
     prac.cap.style.fontSize = "";
-    prac.cap.scrollTop = 0;
-    prac.el.style.setProperty("--vis-art", prac.cap.textContent.length < 110 ? "72%" : prac.cap.textContent.length < 220 ? "56%" : "42%");
     paintPractice();
-    if (kind() !== "visual") requestAnimationFrame(() => fit(prac.cap, 36, 16, prac.cap.clientHeight));
+    if (!vis || document.body.dataset.cr === "summary") requestAnimationFrame(() => fit(prac.cap, 36, 16, prac.cap.clientHeight));
   }
   function watchRitual() {
     const bar = $("#ritual-bar");
@@ -447,6 +477,9 @@
     b.innerHTML = `<svg class="rail-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.500h13A1.5 1.5 0 0 1 20 7v11.500A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.500V7a1.5 1.5 0 0 1 1.5-1.500M8 3.500V7M16 3.500V7M4 10.500h16"></path></svg><span class="rail-label"></span>`;
     b.addEventListener("click", () => { if (!$("#screen").classList.contains("calendar-open")) $("#icon-calendar")?.click(); });
     items.appendChild(b);
+    const draw = (id, d) => { const svg = $(`${id} .rail-svg`); if (svg) svg.innerHTML = `<path d="${d}"></path>`; };
+    draw("#icon-affirm", "M6.5 3.500h11A1.5 1.5 0 0 1 19 5v14a1.5 1.5 0 0 1-1.5 1.500h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.500M12 15.500c-4.500-3-3.500-6.500-1.300-6.500.8 0 1.300.7 1.300 1.200 0-.5.5-1.200 1.300-1.200 2.200 0 3.200 3.500-1.300 6.500");
+    draw("#icon-diary", "M4.5 19.500l1-4.500L16 4.500a2 2 0 0 1 3 3L9 18zM13.500 7l3 3");
     items.querySelectorAll(".rail-btn").forEach((x) => x.insertAdjacentHTML("beforeend", '<svg class="cr-under" viewBox="0 0 44 10" aria-hidden="true"><path pathLength="1" d="M3,6 C12,2 18,8 25,5 S36,3 41,6"></path></svg>'));
     const chat = $("#icon-chat");
     chat?.insertAdjacentHTML("afterbegin", '<svg class="cr-puff-out" viewBox="0 0 88 66" aria-hidden="true"><path d="M20,60 C2,60 0,38 16,35 C12,18 28,12 34,18 C38,2 62,4 61,20 C76,16 82,30 75,37 C92,42 86,60 70,60 Z"></path><path class="cr-eyes" d="M37,37 v4 M53,37 v4"></path></svg><span class="cr-puff-in" aria-hidden="true"></span>');
