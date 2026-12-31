@@ -1,23 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#fbf7f2" />
-  <title>Puff 快捷</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#bfe0ff" />
+  <title>Puff Quick</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Gochi+Hand&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/puff/puff.css" />
   <link rel="stylesheet" href="lite.css" />
 </head>
 <body>
-  <div class="lite-shell">
-    <button type="button" class="lite-close" id="lite-close" aria-label="关闭">×</button>
-    <p class="lite-label">今日</p>
-    <p class="lite-count" id="lite-count">0</p>
-    <button type="button" class="lite-pingu" id="lite-pingu" aria-label="显化一次">
-      <img src="assets/puff/puff-default.png" alt="" draggable="false" />
+  <main class="lite-shell">
+    <button type="button" class="lite-close" id="lite-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
+    <h1 class="lite-head"><span class="lite-count" id="lite-count">0</span><span class="lite-label" id="lite-label"></span></h1>
+    <button type="button" class="lite-pingu" id="lite-pingu">
+      <span class="lite-art" id="lite-art"></span>
       <span class="lite-fx" id="lite-fx" hidden>+1</span>
     </button>
-    <p class="lite-hint">点一下棉棉计数</p>
-  </div>
+    <p class="lite-hint" id="lite-hint"></p>
+  </main>
+  <script src="assets/puff/puff.js"></script>
   <script src="lite.js"></script>
 </body>
 </html>

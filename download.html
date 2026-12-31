@@ -1,95 +1,38 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#e93abb" />
-  <title>下载 Affirm Pingu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#bfe0ff" />
+  <title>Get Puff</title>
+  <link rel="icon" href="assets/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --accent: #e93abb;
-      --ink: #1a1a1a;
-      --soft: #fff5f9;
-      --border: #f7c4d8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 20% 20%, #ffd6ec 0%, transparent 45%),
-        radial-gradient(circle at 80% 10%, #b6d9ff 0%, transparent 40%),
-        linear-gradient(165deg, #fff9fc, #fff5f9 55%, #ffeef6);
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-    .card {
-      width: min(420px, 100%);
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 24px;
-      padding: 28px 24px 24px;
-      box-shadow: 0 16px 40px rgba(245, 184, 206, 0.28);
-      text-align: center;
-    }
-    img.icon {
-      width: 84px;
-      height: 84px;
-      border-radius: 20px;
-      margin-bottom: 14px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      letter-spacing: -0.02em;
-    }
-    p {
-      margin: 0 0 18px;
-      color: #667085;
-      font-size: 14px;
-      line-height: 1.55;
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      text-decoration: none;
-      border-radius: 999px;
-      padding: 14px 18px;
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn-secondary {
-      background: #fff;
-      color: var(--accent);
-      border: 1.5px solid var(--accent);
-    }
-    .note {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #8b8b8b;
-      text-align: left;
-      line-height: 1.5;
-    }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; padding: 28px 20px 48px; display: grid; place-items: center; background: #bfe0ff url("assets/crayon/sc_morning.webp") 50% 100% / cover no-repeat fixed; color: #17141c; font: 500 17px/1.45 "Bricolage Grotesque", "Noto Sans SC", system-ui, sans-serif; }
+    main { width: min(420px, 100%); padding: 34px 26px 26px; background: #fff; box-shadow: 0 1px 2px rgba(40, 25, 10, 0.16), 0 24px 34px -20px rgba(20, 40, 30, 0.6); transform: rotate(-1deg); }
+    img { display: block; width: 88px; height: 88px; border-radius: 22px; }
+    h1 { margin: 20px 0 10px; font-size: 54px; font-weight: 800; font-stretch: 75%; line-height: 0.94; letter-spacing: -0.03em; }
+    a { display: grid; place-items: center; min-height: 58px; margin-top: 10px; padding: 8px 18px; border-radius: 20px; background: #f0edf3; color: #17141c; font-weight: 700; text-align: center; text-decoration: none; }
+    a.main { margin-top: 24px; background: #17141c; color: #fff; }
+    a:focus-visible { outline: 3px solid #2f55e8; outline-offset: 3px; }
+    small { display: block; margin-top: 16px; color: #5e5966; font-size: 14px; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <img class="icon" src="assets/icon-192.png" alt="Affirm Pingu" />
-    <h1>Affirm Pingu</h1>
-    <p>安卓安装包 v1.3.5（debug）与网页版入口。苹果请用 Safari 打开网页版并「添加到主屏幕」。</p>
-    <a class="btn btn-primary" href="https://github.com/shayshayla932/affirm-pingu/releases/download/v1.3.5/Affirm-Pingu.apk">下载安卓 APK</a>
-    <a class="btn btn-secondary" href="./">打开网页版</a>
-    <div class="note">
-      安装提示：下载后允许「安装未知应用」。若浏览器拦截，可改用 GitHub Release 直链。
-    </div>
+  <main>
+    <img src="assets/icon-192.png" alt="" />
+    <h1 data-zh="说出来，涂满它，相信它">Say it. Color it. Believe it.</h1>
+    <p data-zh="每天一句温柔的话，和棉棉一起涂满。">One kind line a day, colored in with Puff.</p>
+    <a class="main" href="./" data-zh="打开 Puff">Open Puff</a>
+    <a href="https://github.com/shayshayla932/affirm-pingu/releases/download/v1.3.5/Affirm-Pingu.apk" data-zh="下载旧的安卓版（1.3.5）">Older Android version (1.3.5)</a>
+    <small data-zh="iPhone 请用 Safari 打开，再选“添加到主屏幕”。">On iPhone, open Puff in Safari, then choose Add to Home Screen.</small>
   </main>
+  <script>
+    if (/^zh\b/i.test(navigator.language || "")) {
+      document.documentElement.lang = "zh-CN";
+      document.querySelectorAll("[data-zh]").forEach((el) => { el.textContent = el.dataset.zh; });
+    }
+  </script>
 </body>
 </html>

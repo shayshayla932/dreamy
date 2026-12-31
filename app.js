@@ -1282,10 +1282,12 @@
     } catch {
       /* ignore */
     }
-    return "zh";
+    // first launch: follow the phone, and use English for every language we don't have
+    return /^zh\b/i.test(navigator.language || "") ? "zh" : "en";
   }
 
   let locale = loadLocale();
+  const say = (en, zh) => (locale === "en" ? en : zh);
 
   function t(key) {
     return I18N[locale]?.[key] || I18N.zh[key] || key;
@@ -1332,7 +1334,7 @@
     "清除缓存": "Clear cache", "不会删除账号与本机记录": "Your account and local records will remain",
     "退出登录": "Sign out", "本机记录仍会保留": "Local records will remain", "版本 2.0.0": "Version 2.0.0",
     "专注于每日肯定、显化记录与陪伴式对话。": "Built for daily affirmations, manifestation journaling, and supportive conversations.",
-    "本次更新：全新亮色星空界面、棉棉陪你对话式引导、显化档案改版、Google 登录与云同步、每日提醒和桌面小组件。": "This update: a brand-new starry look, a chat-style welcome with Puff, a redesigned Manifestation profile, Google sign-in with cloud sync, daily reminders and a home-screen widget.",
+    "本次更新：手绘蜡笔风格、每次练习都有贴纸、棉棉的新装扮、更快的页面切换和桌面小组件。": "This update: a hand-drawn crayon look, stickers for every practice, new outfits for Puff, faster page changes and home-screen widgets.",
     "我要怎么称呼你？": "What should I call you?", "你的名字": "Your name", "密码": "Password", "确认密码": "Confirm password",
     "返回全部": "All folders", "修改分类名称": "Rename folder", "保存修改": "Save changes",
     "分类名称不能为空": "Folder name can't be empty", "已经有同名文件夹了": "A folder with that name already exists",
@@ -1342,6 +1344,8 @@
     "今日": "Today", "累计": "Total", "少": "Less", "多": "More",
     "机械 A · 10 分钟": "Repetition · 10 min", "机械 A · 本次练习总结": "Repetition · Session summary",
     "暂停": "Pause", "结束并记完成": "Finish and mark complete", "确认": "Confirm",
+    "点一下，计数加一并掉出棉花": "Tap Puff to color a stroke", "点一下，棉棉随机做一个动作": "Tap Puff to see a little move", "正在蹦跶的棉棉": "Puff, hopping",
+    "分类筛选": "Filter by tag", "日历视图": "Views", "肯定语类型": "Kind of line", "发送": "Send", "回到底部": "Jump to the latest message", "返回": "Back",
     "中文": "中文", "English": "English"
   };
 
@@ -2733,7 +2737,7 @@
       saveTheme(next);
     } catch {
       if (alertOnFail) {
-        window.alert(t("saveFail"));
+        showRitualToast(t("saveFail"));
       }
       return false;
     }
@@ -2804,7 +2808,7 @@
       syncAppearanceFields();
       commitAppearance();
     } catch (err) {
-      window.alert(err?.message || t("uploadFail"));
+      showRitualToast(err?.message || t("uploadFail"));
     }
   }
 
@@ -3962,6 +3966,8 @@
     statsChartData = { keys, values, points };
     els.statsChart.classList.toggle("is-month", isMonth);
     els.statsChart.classList.add("is-line");
+    els.statsChart.classList.toggle("is-blank", !values.some((v) => v > 0));
+    els.statsChart.dataset.blank = say("Nothing colored in yet. The line starts with your first stroke.", "还没有涂过。第一笔落下，这条线就开始了。");
     els.statsChart.setAttribute(
       "aria-label",
       isMonth ? tf("chartAriaMonth", { n: rangeTotal }) : tf("chartAriaWeek", { n: rangeTotal })
@@ -5656,7 +5662,7 @@
     const newPassword = els.accountNewPassword?.value || "";
     const confirmPassword = els.accountConfirmPassword?.value || "";
     if (!currentPassword || newPassword.length < 8) {
-      throw new Error("请输入当前密码，新密码至少 8 位");
+      throw new Error(say("Enter your current password, and a new one of at least 8 characters", "请输入当前密码，新密码至少 8 位"));
     }
     if (newPassword !== confirmPassword) throw new Error(t("authPasswordMismatch"));
     const { res, data } = await cloudFetch("/v1/auth/password", {
@@ -5664,8 +5670,8 @@
       body: JSON.stringify({ currentPassword, newPassword }),
     });
     if (!res.ok) {
-      if (data?.error === "invalid_current_password") throw new Error("当前密码不正确");
-      throw new Error("密码修改失败，请稍后重试");
+      if (data?.error === "invalid_current_password") throw new Error(say("Your current password isn’t right", "当前密码不正确"));
+      throw new Error(say("Couldn’t change your password. Please try again", "密码修改失败，请稍后重试"));
     }
     setPasswordPanelOpen(false);
   }
@@ -5673,24 +5679,24 @@
   function downloadLocalChatHistory() {
     const rows = Array.isArray(ai.messages) ? ai.messages : [];
     const header = [
-      "Puff 本机聊天记录",
-      `导出时间：${new Date().toLocaleString()}`,
+      say("Chats with Puff on this device", "Puff 本机聊天记录"),
+      `${say("Saved: ", "导出时间：")}${new Date().toLocaleString(say("en-US", "zh-CN"))}`,
       "",
     ];
     const body = rows.length
       ? rows.flatMap((message) => [
-          message.role === "user" ? "我" : "棉棉",
+          message.role === "user" ? say("Me", "我") : say("Puff", "棉棉"),
           String(message.content || "").trim(),
           "",
         ])
-      : ["暂无本机聊天记录。", ""];
+      : [say("No chats on this device yet.", "暂无本机聊天记录。"), ""];
     const blob = new Blob([[...header, ...body].join("\n")], {
       type: "text/plain;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `dreamey-chat-${todayKey()}.txt`;
+    link.download = `puff-chat-${todayKey()}.txt`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -6216,7 +6222,7 @@
       profileAvatarDraft = await compressImageFile(file, 512, 0.88);
       syncUserProfileSheetPreview();
     } catch (err) {
-      window.alert(err?.message || t("uploadFail"));
+      showRitualToast(err?.message || t("uploadFail"));
     }
   }
 
@@ -6345,7 +6351,7 @@
     if (!els.authSubmit) return;
     els.authSubmit.disabled = authBusy;
     els.authSubmit.textContent = authBusy
-      ? "正在连接…"
+      ? say("Connecting…", "正在连接…")
       : authUiMode === "register"
         ? t("authSubmitRegister")
         : t("authSubmitLogin");
@@ -6354,24 +6360,24 @@
   function authErrorMessage(error) {
     const code = String(error?.code || error?.message || "").toLowerCase();
     const messages = {
-      missing_credentials: "请输入完整的账号和密码",
-      missing_identity: "请输入邮箱或手机号",
-      invalid_email: "邮箱格式不正确",
-      invalid_phone: "手机号格式不正确",
-      password_too_short: "密码至少需要 8 位",
-      password_mismatch: "两次输入的密码不一致",
-      email_taken: "这个邮箱已经注册，请直接登录",
-      phone_taken: "这个手机号已经注册，请直接登录",
-      identity_taken: "这个账号已经注册，请直接登录",
-      invalid_credentials: "邮箱、手机号或密码不正确",
-      auth_timeout: "连接服务器超时，请确认代理已开启后重试",
-      auth_network: "无法连接登录服务器，请检查网络或代理",
-      server_not_configured: "登录服务尚未配置完成，请联系管理员",
-      internal_error: "登录服务内部错误，请稍后重试",
-      register_failed: "注册失败，请换一个邮箱或稍后重试",
-      not_found: "登录接口地址不正确，请更新应用",
+      missing_credentials: say("Enter your account and password", "请输入完整的账号和密码"),
+      missing_identity: say("Enter your email or phone number", "请输入邮箱或手机号"),
+      invalid_email: say("That email doesn’t look right", "邮箱格式不正确"),
+      invalid_phone: say("That phone number doesn’t look right", "手机号格式不正确"),
+      password_too_short: say("Use at least 8 characters for your password", "密码至少需要 8 位"),
+      password_mismatch: say("The two passwords don’t match", "两次输入的密码不一致"),
+      email_taken: say("This email already has an account. Log in instead", "这个邮箱已经注册，请直接登录"),
+      phone_taken: say("This phone number already has an account. Log in instead", "这个手机号已经注册，请直接登录"),
+      identity_taken: say("This account already exists. Log in instead", "这个账号已经注册，请直接登录"),
+      invalid_credentials: say("That email, phone number or password isn’t right", "邮箱、手机号或密码不正确"),
+      auth_timeout: say("This is taking too long. Check your connection and try again", "连接超时，请检查网络后重试"),
+      auth_network: say("Can’t connect. Check your internet and try again", "连接不上，请检查网络后重试"),
+      server_not_configured: say("Sign-in isn’t ready yet. Please try again later", "登录服务尚未配置完成，请稍后再试"),
+      internal_error: say("Something went wrong on our side. Please try again soon", "登录服务出错了，请稍后重试"),
+      register_failed: say("Couldn’t create the account. Try another email, or try again later", "注册失败，请换一个邮箱或稍后重试"),
+      not_found: say("Please update Puff, then sign in again", "请更新 Puff 后再登录"),
     };
-    return messages[code] || `登录服务器返回异常（${code || "unknown"}）`;
+    return messages[code] || say("Couldn’t sign you in. Please try again", "登录没有成功，请再试一次");
   }
 
   function setAuthUiMethod(method) {
@@ -7437,7 +7443,7 @@
       appearanceDraft.homeCustom = "";
       syncAppearanceFields();
       commitAppearance();
-      showRitualToast("已恢复默认主页背景");
+      showRitualToast(say("Home background is back to the default", "已恢复默认主页背景"));
     });
   }
   if (els.chatBgReset) {
@@ -7447,7 +7453,7 @@
       appearanceDraft.chatCustom = "";
       syncAppearanceFields();
       commitAppearance();
-      showRitualToast("已恢复默认聊天背景");
+      showRitualToast(say("Chat background is back to the default", "已恢复默认聊天背景"));
     });
   }
   if (els.homeBgUpload) {
@@ -8698,6 +8704,7 @@
       empty.appendChild(msg);
       root.appendChild(empty);
       window.PuffUI?.decorateEmpty?.(empty);
+      window.PuffCrayon?.diary?.();
       return;
     }
     const today = todayKey();
@@ -9100,17 +9107,17 @@
   els.accountPasswordCancel?.addEventListener("click", () => setPasswordPanelOpen(false));
   els.accountPasswordSave?.addEventListener("click", () => {
     changeCloudPassword()
-      .then(() => showRitualToast("密码已更新"))
-      .catch((err) => showRitualToast(err?.message || "密码修改失败"));
+      .then(() => showRitualToast(say("Password updated", "密码已更新")))
+      .catch((err) => showRitualToast(err?.message || say("Couldn’t change your password", "密码修改失败")));
   });
   els.authDownloadChat?.addEventListener("click", () => {
     downloadLocalChatHistory();
-    showRitualToast("聊天记录已下载");
+    showRitualToast(say("Chat history downloaded", "聊天记录已下载"));
   });
   els.authClearCache?.addEventListener("click", () => {
     clearAppCache()
-      .then(() => showRitualToast("缓存已清除，本机记录已保留"))
-      .catch(() => showRitualToast("清除缓存失败"));
+      .then(() => showRitualToast(say("Cache cleared. Your records are still here", "缓存已清除，本机记录已保留")))
+      .catch(() => showRitualToast(say("Couldn’t clear the cache", "清除缓存失败")));
   });
   if (els.authLogout) {
     els.authLogout.addEventListener("click", () => {

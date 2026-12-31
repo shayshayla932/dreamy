@@ -286,6 +286,7 @@
     const line = currentLine();
     const n = countOn(today());
     const text = line || c("emptyLine");
+    home.el.classList.toggle("is-blank", !line);
     if (home.line.textContent !== text) home.line.textContent = text;
     home.line.setAttribute("aria-label", `${text}. ${c("openLine")}`);
     home.sheet.set(artFor(line), n);
@@ -477,7 +478,7 @@
     const gear = document.createElement("button");
     gear.type = "button";
     // the bar at the top gets a floor once something slides under it
-    document.addEventListener("scroll", (e) => { const page = e.target.closest?.(".app-page, .cr-onday"); if (page && e.target.matches(".page-body, .app-page, .cr-onday, .auth-sheet")) page.classList.toggle("cr-scrolled", e.target.scrollTop > (page.id === "page-user-center" ? window.innerHeight * 0.26 : 6)); }, { passive: true, capture: true });
+    document.addEventListener("scroll", (e) => { const page = e.target.closest?.(".app-page, .cr-onday"); if (page && e.target.matches(".page-body, .app-page, .cr-onday, .auth-sheet, .auth-logged-in")) page.classList.toggle("cr-scrolled", e.target.scrollTop > (page.id === "page-user-center" ? window.innerHeight * 0.26 : 6)); }, { passive: true, capture: true });
     gear.className = "cr-round cr-press cr-gear";
     gear.innerHTML = icon(ICON.settings);
     gear.addEventListener("click", () => app()?.openUserCenter?.());
