@@ -1,5 +1,5 @@
 /*!
- * 棉棉 Puff · 角色组件 v0.3
+ * 棉棉 Puff · 角色组件 v0.4
  * 不依赖任何框架。浏览器里用 <script src="puff.js"> 后得到 window.Puff；
  * Node / 打包工具里用 require('./puff.js') 或 import Puff from './puff.js'。
  * 样式在 puff.css，必须一起引入。
@@ -44,41 +44,60 @@
     return last;
   }
 
+  /* ---------- 装饰 ----------
+   * 每件装饰占一个位置，同一位置只戴一件：head 头上、face 脸上、back 身后、hold 抱着。
+   * set：free 免费；holiday、fairy 是 Plus 装饰，能不能戴由 App 决定，这里只负责画。
+   * 画稿在 scripts/crayon-art/wear.js，画的位置由 wear.py 写进 BOX，不要手改。 */
+  var ITEMS = {
+    hat: ['head', 'free'], glasses: ['face', 'free'], headphones: ['head', 'free'], blanket: ['back', 'free'], laptop: ['hold', 'free'], pillow: ['hold', 'free'],
+    santa: ['head', 'holiday'], antlers: ['head', 'holiday'], present: ['hold', 'holiday'], pumpkin: ['hold', 'holiday'], witch: ['head', 'holiday'], hearts: ['face', 'holiday'], bunny: ['head', 'holiday'], party: ['head', 'holiday'],
+    wings: ['back', 'fairy'], crown: ['head', 'fairy'], wand: ['hold', 'fairy'], jar: ['hold', 'fairy'], mushroom: ['head', 'fairy'], halo: ['head', 'fairy'], butterfly: ['head', 'fairy'], bow: ['head', 'fairy']
+  };
+  var SLOTS = ['head', 'face', 'back', 'hold'];
+  var BOX = /*boxes*/ {"antlers":{"f":[66,3,128,92]},"blanket":{"b":[-4,93,250,128],"f":[-9,148,258,88]},"bow":{"f":[50,41,97,87]},"bunny":{"f":[85,8,118,92]},"butterfly":{"f":[31,34,189,70]},"crown":{"b":[72,53,116,37],"f":[68,70,126,51]},"glasses":{"f":[38,119,167,63]},"halo":{"b":[80,16,100,25],"f":[55,9,150,56]},"hat":{"f":[76,-1,116,130]},"headphones":{"f":[22,47,205,121]},"hearts":{"f":[38,127,167,48]},"jar":{"f":[70,164,100,86]},"laptop":{"f":[54,152,131,81]},"mushroom":{"f":[60,13,140,108]},"party":{"f":[45,0,173,110]},"pillow":{"f":[50,152,138,88]},"present":{"f":[77,166,86,69]},"pumpkin":{"f":[74,159,92,76]},"santa":{"f":[73,17,145,111]},"wand":{"f":[177,63,78,147]},"wings":{"b":[-23,6,291,209]},"witch":{"f":[51,10,160,118]}} /*end*/;
+  // 棉棉的手：抱着的东西由两只手压住（画布坐标，中心点和大小）
+  var PAWS = {
+    laptop: [[66, 203, 15, 11, 24], [174, 202, 15, 11, -24]], pillow: [[66, 205, 16, 12, 30], [175, 197, 16, 12, -30]],
+    pumpkin: [[79, 208, 14, 11, 34], [161, 207, 14, 11, -34]], present: [[82, 211, 14, 11, 30], [158, 210, 14, 11, -30]],
+    jar: [[86, 210, 14, 11, 30], [154, 209, 14, 11, -30]], wand: [[192, 188, 14, 12, -20]]
+  };
+
   function normalize(o) {
     o = o || {};
-    var hold = o.hold === 'laptop' || o.hold === 'pillow' ? o.hold : 'none';
-    return {
-      color: THEMES[o.color] ? o.color : 'pink',
-      hat: !!o.hat, glasses: !!o.glasses, headphones: !!o.headphones, blanket: !!o.blanket,
-      hold: hold
-    };
+    var out = { color: THEMES[o.color] ? o.color : 'pink' };
+    SLOTS.forEach(function (s) { out[s] = ITEMS[o[s]] && ITEMS[o[s]][0] === s ? o[s] : 'none'; });
+    // 旧写法 { hat: true, glasses: true, headphones: true, blanket: true } 仍然可用
+    if (out.head === 'none') out.head = o.headphones ? 'headphones' : o.hat ? 'hat' : 'none';
+    if (out.face === 'none' && o.glasses) out.face = 'glasses';
+    if (out.back === 'none' && o.blanket) out.back = 'blanket';
+    // bust：只要头和脸，用在标签栏、头像这类小地方
+    if (o.bust) { out.hold = 'none'; out.back = 'none'; }
+    return out;
   }
 
   function visibility(o) {
     var asleep = o.hold === 'pillow';
-    return {
-      hat: show(o.hat), glasses: show(o.glasses), headphones: show(o.headphones),
-      laptop: show(o.hold === 'laptop'), pillow: show(asleep), blanket: show(o.blanket),
-      hands: show(o.hold !== 'none'),
-      awake: show(!asleep), sleep: show(asleep), squeeze: 'none'
-    };
+    return { awake: show(!asleep), sleep: show(asleep), squeeze: 'none' };
   }
 
-  /* 蜡笔版（docs/design/crayon-style.md 第 8 节）：身体是一张蜡笔画，配件全部平涂。
+  /* 蜡笔版（docs/design/crayon-style.md 第 8 节）：身体和每件装饰都是蜡笔画，按前后分层叠起来。
    * pf- 类名是动画挂钩，不能改名。 */
   var ART = 'assets/crayon/puff_';
-  var FILL = {
-    pink: '#FFABC8', white: '#F6F1EC', black: '#47404F', blue: '#B5DCF9', green: '#AEDC82', orange: '#FFB86C', rose: '#F2558F'
-  };
-  function star4(x, y, s, fill) {
-    return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0,-3.5 L1,-1 L3.5,0 L1,1 L0,3.5 L-1,1 L-3.5,0 L-1,-1 Z" fill="' + fill + '"></path>';
+  function piece(id, side) {
+    var b = BOX[id] && BOX[id][side];
+    return b ? '<g class="pf-w pf-w-' + id + '"><image href="assets/crayon/w_' + id + '_' + side + '.webp" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '"></image></g>' : '';
   }
-  function svgBody(c, gid, v, color) {
-    var body = FILL[color];
-    var paw = 'M48,176 C50,196 62,206 78,205 C88,204 92,196 88,190 C84,184 74,186 66,180 C60,176 56,170 52,168 Z';
-    var paw2 = 'M192,176 C190,196 178,206 162,205 C152,204 148,196 152,190 C156,184 166,186 174,180 C180,176 184,170 188,168 Z';
-    return `
-<image class="pf-art" href="${ART}${color}.webp" width="240" height="240"></image>
+  // 手是从身体那张画里剪下来的，颜色和颗粒自然一致
+  function paws(id, gid, color) {
+    return (PAWS[id] || []).map(function (p, i) {
+      var k = gid + 'p' + i, t = 'rotate(' + p[4] + ' ' + p[0] + ' ' + p[1] + ')', e = '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" transform="' + t + '"';
+      return '<g class="pf-paw"><g transform="translate(1.5 3)" opacity=".2">' + e + ' fill="#5A1238"></ellipse></g><clipPath id="' + k + '">' + e + '></ellipse></clipPath><g clip-path="url(#' + k + ')"><image href="' + ART + color + '.webp" x="' + (p[0] - 100) + '" y="' + (p[1] - 178) + '" width="240" height="240"></image></g>' +
+        e + ' fill="none" stroke="#5A1238" stroke-opacity=".26" stroke-width="1.8"></ellipse></g>';
+    }).join('');
+  }
+  function svgBody(c, gid, v, o) {
+    return `${piece(o.back, 'b')}${piece(o.head, 'b')}
+<image class="pf-art" href="${ART}${o.color}.webp" width="240" height="240"></image>
 <ellipse class="pf-patch" cx="120" cy="152" rx="62" ry="42" fill="#FFFFFF"></ellipse>
 <g class="pf-g-awake" display="${v.awake}">
 <g class="pf-eyes">
@@ -96,45 +115,7 @@
 <text x="178" y="80" class="pf-z" fill="currentColor">z</text>
 <text x="196" y="60" class="pf-z pf-z2" fill="currentColor">z</text>
 </g>
-<g class="pf-g-glasses" display="${v.glasses}" fill="none" stroke="#17141C" stroke-width="5" stroke-linecap="round">
-<circle cx="98" cy="148" r="21" fill="#FFFFFF" fill-opacity=".22"></circle><circle cx="142" cy="146" r="21" fill="#FFFFFF" fill-opacity=".22"></circle><path d="M119,144 Q121,141 122,144 M77,143 L62,137 M163,141 L178,135"></path>
-</g>
-<g class="pf-g-blanket" display="${v.blanket}">
-<path d="M46,116 Q30,126 24,156 Q18,192 28,224 Q80,234 126,226 Q104,204 88,186 Q64,160 46,116 Z" fill="#8DB2FF"></path>
-<path d="M194,116 Q210,126 216,156 Q222,192 212,224 Q162,234 114,226 Q136,204 152,186 Q176,160 194,116 Z" fill="#8DB2FF"></path>
-<path class="pf-fold" stroke="#2F55E8" d="M40,138 Q32,182 46,220 M58,158 Q62,194 86,222 M200,138 Q208,182 194,220 M182,158 Q178,194 154,222"></path>
-<path class="pf-fold" stroke="#FFFFFF" d="M50,124 Q68,162 92,186 M190,124 Q172,162 148,186"></path>
-${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
-</g>
-<g class="pf-g-laptop" display="${v.laptop}">
-<path d="M70,164 Q70,158 76,158 H164 Q170,158 170,164 V210 H70 Z" fill="#17141C"></path>
-<path d="M76,164 H164 V206 H76 Z" fill="#EDEAF2"></path>
-<path d="M54,208 H186 L190,224 Q190,227 186,227 H54 Q50,227 50,224 Z" fill="#17141C"></path>
-<path class="pf-band2" stroke="#8D8796" d="M104,217 H136"></path>
-<path d="M120,199 C104,188 107,176 114,176 C118,176 120,179 120,182 C120,179 122,176 126,176 C133,176 136,188 120,199 Z" fill="#F2413B"></path>
-</g>
-<g class="pf-g-pillow" display="${v.pillow}">
-<g transform="rotate(-7 120 196)">
-<path d="M66,176 Q120,160 174,176 Q182,198 174,222 Q120,234 66,222 Q58,198 66,176 Z" fill="#FFF3B8"></path>
-<path class="pf-fold" stroke="#FFD23F" d="M74,184 Q120,172 166,184 M74,214 Q120,226 166,214"></path>
-<path d="M126,186 A12,12 0 1 0 132,206 A10,10 0 1 1 126,186 Z" fill="#2F55E8"></path>${star4(148, 190, 1.8, '#F2413B')}
-</g>
-</g>
-<g class="pf-g-hands" display="${v.hands}">
-<path d="${paw}" fill="${body}"></path><path d="${paw2}" fill="${body}"></path>
-<path class="pf-fold" stroke="#17141C" stroke-opacity=".28" d="M50,178 C52,194 62,204 78,203 M190,178 C188,194 178,204 162,203"></path>
-</g>
-<g class="pf-g-hat" display="${v.hat}">
-<circle cx="131" cy="30" r="14" fill="#FFD23F"></circle>
-<path d="M86,88 C84,28 176,26 176,86 Z" fill="#2F55E8"></path>
-<path class="pf-rib" stroke="#FFFFFF" d="M112,46 Q106,62 107,76 M132,41 V74 M152,46 Q158,62 157,76"></path>
-<path d="M80,78 C104,68 158,66 182,76 L184,94 C158,84 104,86 82,97 Z" fill="#8DB2FF"></path>
-</g>
-<g class="pf-g-headphones" display="${v.headphones}">
-<path class="pf-tube" stroke="#17141C" d="M38,134 C34,82 70,42 122,42 C172,42 210,80 206,130"></path>
-<ellipse cx="38" cy="150" rx="15" ry="24" fill="#F2413B"></ellipse><ellipse cx="206" cy="146" rx="15" ry="24" fill="#F2413B"></ellipse>
-<path class="pf-band2" stroke="#FFFFFF" d="M32,138 Q30,148 33,160 M200,134 Q198,144 201,156"></path>
-</g>
+${piece(o.face, 'f')}${piece(o.back, 'f')}${piece(o.hold, 'f')}${paws(o.hold, gid, o.color)}${piece(o.head, 'f')}
 `;
   }
   function particleSVG(c, gid) {
@@ -180,7 +161,7 @@ ${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
 
   /**
    * 生成一张角色 SVG 字符串（不带动画）。
-   * opts: { color, hat, glasses, headphones, blanket, hold: 'none'|'laptop'|'pillow', eyes: 'auto'|'squeeze', standalone: bool }
+   * opts: { color, head, face, back, hold, bust: bool, eyes: 'auto'|'squeeze', standalone: bool }，可选的装饰见 ITEMS
    * standalone=true 时自带样式，可以直接存成 .svg 文件或当 <img> 用。
    */
   function renderSVG(opts) {
@@ -192,7 +173,7 @@ ${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
     var standalone = !!(opts && opts.standalone);
     return '<svg xmlns="http://www.w3.org/2000/svg" class="pf-svg" viewBox="0 0 240 240" ' +
       (standalone ? 'width="240" height="240" role="img" aria-label="棉棉"' : 'aria-hidden="true"') + '>' +
-      (standalone ? STATIC_STYLE : '') + svgBody(c, gid, v, o.color) + '</svg>';
+      (standalone ? STATIC_STYLE : '') + svgBody(c, gid, v, o) + '</svg>';
   }
 
   /** 单个掉落棉花团的 SVG 字符串。 */
@@ -206,7 +187,7 @@ ${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
   /**
    * 把棉棉挂到一个容器里。
    * options:
-   *   color, hat, glasses, headphones, blanket, hold   外观
+   *   color, head, face, back, hold   外观
    *   mode: 'normal' | 'count'                          点击模式
    *   size: 420                                          角色尺寸（px）
    *   autoPlay: true                                     发呆时自动随机做动作
@@ -265,6 +246,7 @@ ${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
       rootEl.style.setProperty('--pf-glow', c.glow);
       el.bg.innerHTML = decorHTML(c);
       el.breathe.innerHTML = renderSVG(look);
+      rootEl.classList.toggle('pf-wide', look.back !== 'none' || look.hold === 'wand'); // 比身体宽的装饰，整体缩一点，免得碰到屏幕边
       el.breathe.className = 'pf-breathe' + (look.hold === 'pillow' ? ' slow' : '');
       var p = particleSVG(c, gid + 'c');
       pool.forEach(function (s) { s.el.innerHTML = p; });
@@ -356,7 +338,7 @@ ${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
       play: play,
       /** 模拟一次点击（等同用户点角色） */
       tap: onTap,
-      /** 改外观，传哪些改哪些：{ color, hat, glasses, headphones, blanket, hold } */
+      /** 改外观，传哪些改哪些：{ color, head, face, back, hold } */
       set: function (patch) {
         var next = {}, k;
         for (k in look) next[k] = look[k];
@@ -388,12 +370,15 @@ ${star4(186, 200, 2, '#FFD23F')}${star4(60, 204, 1.7, '#FFD23F')}
   }
 
   return {
-    version: '0.3.0',
+    version: '0.4.0',
     create: create,
     renderSVG: renderSVG,
     renderCottonSVG: renderCottonSVG,
     THEMES: THEMES,
     COLORS: COLORS,
+    ITEMS: ITEMS,
+    SLOTS: SLOTS,
+    normalize: normalize,
     DURATIONS: DURATIONS,
     TAP_WEIGHTS: TAP_WEIGHTS,
     IDLE_WEIGHTS: IDLE_WEIGHTS

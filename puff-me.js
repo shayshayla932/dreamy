@@ -17,11 +17,13 @@
   const COPY = {
     en: {
       crayons: "Puff's color", colors: { pink: "Pink", white: "White", black: "Black", blue: "Blue", green: "Green", orange: "Orange", rose: "Rose" },
-      wearing: "What Puff wears", wear: { hat: "Beanie", glasses: "Glasses", headphones: "Music", blanket: "Blanket", laptop: "Laptop", pillow: "Pillow" }, dice: "Surprise",
+      wearing: "What Puff wears", sets: { free: "Everyday", holiday: "Holidays", fairy: "Fairy" }, setLabel: "Kind of outfit",
+      wear: { hat: "Beanie", glasses: "Glasses", headphones: "Music", blanket: "Blanket", laptop: "Laptop", pillow: "Pillow", santa: "Santa hat", antlers: "Reindeer", present: "Present", pumpkin: "Pumpkin", witch: "Witch hat", hearts: "Hearts", bunny: "Bunny ears", party: "Party hat", wings: "Wings", crown: "Flowers", wand: "Wand", jar: "Fireflies", mushroom: "Mushroom", halo: "Star halo", butterfly: "Butterfly", bow: "Bow" }, dice: "Surprise", bare: "Just Puff",
+      trying: (x) => `Trying on: ${x}`, withPlus: "Comes with Puff Plus", seePlus: "See Plus", lockedAs: (x) => `${x}, comes with Plus`,
       streak: (n) => (n === 1 ? "1-day streak" : `${n}-day streak`), days: (n) => (n === 1 ? "1 day colored in" : `${n} days colored in`),
       everyday: "Every day", reminder: "Reminder", time: "Reminder time", blocked: "Turn on notifications for Puff in your phone's settings", webRemind: "Saved. Reminders ring in the phone app.",
       sky: "Sky", skies: { auto: "Same as phone", day: "Day", night: "Night" }, language: "Language",
-      phone: "On your phone", appIcon: "App icon", icons: { default: "Default", squeeze: "Squeeze", line: "Line" }, iconDone: "Icon changed", iconWeb: "Icons change in the installed Android app",
+     
       bg: "Background", bgHome: "Home", bgChat: "Chat", bgPick: "Choose a photo", bgBack: "Use the drawing again",
       more: "You and Puff", profileN: (n) => (n ? `What Puff knows about you, ${n} of 6` : "Tell Puff what you want"),
       account: "Account & data", signedOut: "Your pages are only on this phone", signIn: "Sign in", privacy: "How your data is kept",
@@ -29,11 +31,13 @@
     },
     zh: {
       crayons: "棉棉的颜色", colors: { pink: "粉色", white: "白色", black: "黑色", blue: "浅蓝", green: "草绿", orange: "橙色", rose: "玫红" },
-      wearing: "棉棉的穿戴", wear: { hat: "帽子", glasses: "眼镜", headphones: "耳机", blanket: "毯子", laptop: "电脑", pillow: "抱枕" }, dice: "随机",
+      wearing: "棉棉的穿戴", sets: { free: "日常", holiday: "节日", fairy: "仙子" }, setLabel: "装饰的种类",
+      wear: { hat: "毛线帽", glasses: "眼镜", headphones: "耳机", blanket: "毯子", laptop: "电脑", pillow: "抱枕", santa: "圣诞帽", antlers: "小鹿角", present: "礼物", pumpkin: "南瓜灯", witch: "女巫帽", hearts: "爱心镜", bunny: "兔耳朵", party: "派对帽", wings: "翅膀", crown: "花环", wand: "星星棒", jar: "萤火虫", mushroom: "蘑菇帽", halo: "星光环", butterfly: "蝴蝶", bow: "蝴蝶结" }, dice: "随机", bare: "不打扮",
+      trying: (x) => `正在试戴：${x}`, withPlus: "开通 Puff Plus 就能一直戴着", seePlus: "看看 Plus", lockedAs: (x) => `${x}，Plus 专属`,
       streak: (n) => `连续 ${n} 天`, days: (n) => `涂过 ${n} 天`,
       everyday: "每一天", reminder: "每日提醒", time: "提醒时间", blocked: "请在手机设置里允许棉棉发送通知", webRemind: "已保存，提醒会在手机 App 里响",
       sky: "天色", skies: { auto: "跟随手机", day: "白天", night: "夜晚" }, language: "语言",
-      phone: "在你的手机上", appIcon: "应用图标", icons: { default: "默认", squeeze: "捏捏", line: "一笔" }, iconDone: "图标已更换", iconWeb: "安装 Android App 后可以更换图标",
+     
       bg: "背景", bgHome: "首页", bgChat: "聊天", bgPick: "选一张照片", bgBack: "换回插画",
       more: "你和棉棉", profileN: (n) => (n ? `棉棉眼里的你，填了 ${n} / 6` : "告诉棉棉你想要什么"),
       account: "账号与数据", signedOut: "内容只存在这台手机上", signIn: "登录", privacy: "数据怎么保存",
@@ -41,12 +45,12 @@
     },
   };
   const c = (k, v) => { const x = COPY[lang()][k]; return typeof x === "function" ? x(v) : x; };
-  const HOLD = { laptop: 1, pillow: 1 };
   const WAX = { pink: "#ffabc8", white: "#f6f1ec", black: "#47404f", blue: "#9fd0f6", green: "#a2d672", orange: "#ffab55", rose: "#f0568f" };
   const G = {
     auto: "M8 3.500h8a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H8A1.500 1.500 0 0 1 6.500 19V5A1.500 1.500 0 0 1 8 3.500M10.500 17.500h3",
     day: "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M12 2.800v1.700M12 19.500v1.700M2.800 12h1.700M19.500 12h1.700M5.500 5.500l1.200 1.200M17.300 17.300l1.200 1.200M18.500 5.500l-1.200 1.200M6.700 17.300l-1.200 1.200",
     night: "M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10",
+    lock: "M7 11h10a1.500 1.500 0 0 1 1.500 1.500v6A1.500 1.500 0 0 1 17 20H7a1.500 1.500 0 0 1-1.500-1.500v-6A1.500 1.500 0 0 1 7 11M8.500 11V8a3.500 3.500 0 0 1 7 0v3",
     right: "M9.500 5.500 16 12l-6.500 6.500", dice: "M7 4.500h10A2.500 2.500 0 0 1 19.500 7v10a2.500 2.500 0 0 1-2.500 2.500H7A2.500 2.500 0 0 1 4.500 17V7A2.500 2.500 0 0 1 7 4.500M9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01",
   };
   const ic = (d) => `<svg class="cr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"></path></svg>`;
@@ -106,23 +110,62 @@
   }
 
   /* ---------- dressing Puff ---------- */
-  const look = () => app()?.getPuffLook?.() || {};
-  const press = (sel) => $(`#pingu-preset-grid ${sel}`)?.click();
+  // Things that come with Plus can be tried on here by anyone. What is only tried on lives in `trial`
+  // and is gone when the page closes; PuffApp.setPuffLook is the only thing that saves.
+  let trial = {}, tab = "free";
+  const items = () => window.Puff?.ITEMS || {};
+  const slotOf = (id) => items()[id]?.[0];
+  const may = (id) => app()?.canWear?.(id) !== false;
+  const look = () => ({ ...(app()?.getPuffLook?.() || {}), ...trial });
+  function put(id) {
+    const slot = slotOf(id), on = look()[slot] === id;
+    if (!on && !may(id)) { trial[slot] = id; dress(); return; }
+    delete trial[slot];
+    if (!on || app().getPuffLook()[slot] === id) app().setPuffLook({ [slot]: on ? "none" : id });
+    dress();
+  }
+  function bare() { trial = {}; app().setPuffLook(Object.fromEntries(window.Puff.SLOTS.map((x) => [x, "none"]))); dress(); }
+  function surprise() {
+    const any = (a) => a[Math.floor(Math.random() * a.length)], next = { color: any(Object.keys(WAX)) };
+    trial = {};
+    window.Puff.SLOTS.forEach((slot) => { next[slot] = Math.random() < (slot === "head" ? 0.8 : 0.45) ? any(Object.keys(items()).filter((id) => slotOf(id) === slot && may(id))) : "none"; });
+    app().setPuffLook(next);
+    dress();
+  }
   function hop() {
     if (still()) return;
     $(".cr-me-puff")?.animate?.([{ transform: "none" }, { transform: "scale(1.09,.88)", offset: 0.22 }, { transform: "translateY(-16px) scale(.96,1.06)", offset: 0.5 }, { transform: "scale(1.04,.95)", offset: 0.78 }, { transform: "none" }], { duration: 560, easing: "ease-out" });
   }
-  function dress(l = look()) {
+  function dress() {
     const host = $(".cr-me-puff"), box = $("#me");
     if (!host || !window.Puff) return;
+    // Plus arrived while trying things on: keep them
+    const mine = Object.entries(trial).filter(([, id]) => may(id));
+    if (mine.length) { mine.forEach(([slot]) => delete trial[slot]); app().setPuffLook(Object.fromEntries(mine)); return; }
+    const l = look();
     host.innerHTML = window.Puff.renderSVG(l);
     if (!box || !box.childElementCount) return;
     $$("[data-wax]", box).forEach((b) => { const on = b.dataset.wax === l.color; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
     $$("[data-put]", box).forEach((b) => {
-      const k = b.dataset.put, on = HOLD[k] ? l.hold === k : !!l[k];
-      b.setAttribute("aria-pressed", String(on));
-      if (b.dataset.of !== l.color) { b.dataset.of = l.color; $(".me-mini", b).innerHTML = window.Puff.renderSVG({ color: l.color, hat: k === "hat", glasses: k === "glasses", headphones: k === "headphones", blanket: k === "blanket", hold: HOLD[k] ? k : "none" }); }
+      const k = b.dataset.put, name = c("wear")[k], shut = !may(k);
+      b.setAttribute("aria-pressed", String(l[slotOf(k)] === k));
+      b.classList.toggle("is-shut", shut);
+      if (shut) b.setAttribute("aria-label", c("lockedAs", name)); else b.removeAttribute("aria-label");
+      if (b.dataset.of !== l.color) { b.dataset.of = l.color; $(".me-mini", b).innerHTML = window.Puff.renderSVG({ color: l.color, [slotOf(k)]: k }); }
     });
+    const none = $(".me-bare .me-mini", box);
+    if (none && none.dataset.of !== l.color) { none.dataset.of = l.color; none.innerHTML = window.Puff.renderSVG({ color: l.color }); }
+    const on = Object.values(trial), bar = $(".me-try", box);
+    bar.classList.toggle("is-on", on.length > 0);
+    bar.inert = !on.length;
+    if (on.length) $("b", bar).textContent = c("trying", on.map((k) => c("wear")[k]).join(lang() === "en" ? ", " : "、"));
+  }
+  function rack() {
+    const box = $("#me .me-wear");
+    if (!box) return;
+    const extra = tab === "free" ? `<button type="button" class="cr-press me-dice"><span class="me-mini" aria-hidden="true">${ic(G.dice)}</span><span>${esc(c("dice"))}</span></button><button type="button" class="cr-press me-bare"><span class="me-mini" aria-hidden="true"></span><span>${esc(c("bare"))}</span></button>` : "";
+    box.innerHTML = Object.keys(items()).filter((k) => items()[k][1] === tab).map((k) => `<button type="button" class="cr-press" data-put="${k}"><span class="me-mini" aria-hidden="true"></span><span>${esc(c("wear")[k])}</span><i class="me-lock" aria-hidden="true">${ic(G.lock)}</i></button>`).join("") + extra;
+    dress();
   }
 
   /* ---------- the page ---------- */
@@ -142,17 +185,15 @@
     box.innerHTML = `
       <section class="me-closet"><i class="cr-tape" aria-hidden="true"></i>
         <div class="me-wax" role="radiogroup" aria-label="${esc(c("crayons"))}">${Object.keys(WAX).map((k) => `<button type="button" role="radio" data-wax="${k}" aria-label="${esc(c("colors")[k])}">${crayon(k)}</button>`).join("")}</div>
-        <div class="me-wear" role="group" aria-label="${esc(c("wearing"))}">${Object.keys(c("wear")).map((k) => `<button type="button" class="cr-press" data-put="${k}"><span class="me-mini" aria-hidden="true"></span><span>${esc(c("wear")[k])}</span></button>`).join("")}<button type="button" class="cr-press me-dice"><span class="me-mini" aria-hidden="true">${ic(G.dice)}</span><span>${esc(c("dice"))}</span></button></div>
+        ${seg("rack", Object.entries(c("sets")).map(([k, x]) => [k, esc(x), ""]), tab, c("setLabel")).replace("me-seg", "me-seg me-racks")}
+        <div class="me-wear" role="group" aria-label="${esc(c("wearing"))}"></div>
+        <div class="me-try" aria-live="polite"><div><span><b></b><small>${esc(c("withPlus"))}</small></span><button type="button" class="cr-press">${esc(c("seePlus"))}</button></div></div>
       </section>
       <h2>${esc(c("everyday"))}</h2>
       <section class="me-group">
         ${row("bell", c("reminder"), `<input type="time" class="me-time" aria-label="${esc(c("time"))}" value="${pad(r.hour)}:${pad(r.minute)}"${r.on ? "" : " hidden"}><button type="button" class="me-switch" role="switch" aria-checked="${!!r.on}" aria-label="${esc(c("reminder"))}"><i></i></button>`)}
         ${row("moon", c("sky"), seg("sky-is", ["auto", "day", "night"].map((k) => [k, ic(G[k]), c("skies")[k]]), ui().skyMode?.() || "auto", c("sky")))}
         ${row("bird", c("language"), seg("tongue", [["en", "English", ""], ["zh", "中文", ""]], lang(), c("language")))}
-      </section>
-      <h2>${esc(c("phone"))}</h2>
-      <section class="me-group">
-        ${row("door", c("appIcon"), `<span class="me-icons" role="radiogroup" aria-label="${esc(c("appIcon"))}">${["default", "squeeze", "line"].map((k) => { const on = $(`[data-app-icon="${k}"]`)?.getAttribute("aria-checked") === "true"; return `<button type="button" role="radio" class="cr-press" data-icon-is="${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-label="${esc(c("icons")[k])}"><img alt="" src="assets/app-icons/preview-${k}.png"></button>`; }).join("")}</span>`)}
         ${row("rainbow", c("bg"), `<span class="me-thumbs">${thumb("home")}${thumb("chat")}</span>`, "", "me-bg")}
       </section>
       <div class="me-plus"></div>
@@ -169,7 +210,7 @@
     const n = window.PuffUI?.activity?.() || { streak: 0, days: 0 };
     const sub = $(".me-sub");
     if (sub) sub.textContent = [n.streak ? c("streak", n.streak) : "", n.days ? c("days", n.days) : ""].filter(Boolean).join(lang() === "en" ? " · " : "，");
-    dress();
+    rack();
     movePlus();
   }
   // the plus card belongs to puff-redesign.js, which redraws it; it only gets a place here
@@ -237,13 +278,15 @@
       const b = e.target.closest("button");
       if (!b) return;
       const d = b.dataset;
-      if (d.wax) { press(`[data-puff-color="${d.wax}"]`); dress(); hop(); }
-      else if (d.put) { press(HOLD[d.put] ? `[data-puff-hold="${look().hold === d.put ? "none" : d.put}"]` : `[data-puff-accessory="${d.put}"]`); dress(); hop(); }
-      else if (b.matches(".me-dice")) { $("#puff-randomize")?.click(); dress(); hop(); }
+      if (d.wax) { app().setPuffLook({ color: d.wax }); dress(); hop(); }
+      else if (d.put) { put(d.put); hop(); }
+      else if (d.rack) { if (d.rack !== tab) { tab = d.rack; choose(b.parentNode, b, "data-rack"); rack(); if (!still()) $(".me-wear", box).animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.9,.25,1)" }); } }
+      else if (b.closest(".me-try")) ui().openPaywall?.("outfit", null, { look: look() });
+      else if (b.matches(".me-dice")) { surprise(); hop(); }
+      else if (b.matches(".me-bare")) { bare(); hop(); }
       else if (b.matches(".me-switch")) setReminder(b.getAttribute("aria-checked") !== "true");
       else if (d.skyIs) { choose(b.parentNode, b, "data-sky-is"); ui().setSkyMode?.(d.skyIs); }
       else if (d.tongue) { if (d.tongue !== lang()) { const again = `[data-tongue="${d.tongue}"]`; cr().move("fade", () => { $(`#locale-${d.tongue}`)?.click(); render(); $(`#me ${again}`)?.focus({ preventScroll: true }); }); } }
-      else if (d.iconIs) { $(`[data-app-icon="${d.iconIs}"]`)?.click(); choose(b.parentNode, b, "data-icon-is"); app()?.toast?.(c(window.AffirmNative?.setAppIcon ? "iconDone" : "iconWeb")); }
       else if (d.bg) pickBg(d.bg);
       else if (d.goTo === "privacy") readPrivacy();
       else if (d.goTo) cr().move("push", () => $(`#goto-${d.goTo}`)?.click());
@@ -258,7 +301,7 @@
       to.focus(); to.click();
     });
     ["home", "chat"].forEach((k) => { const p = $(`#${k}-bg-preview`); if (p) new MutationObserver(paintThumbs).observe(p, { attributes: true, attributeFilter: ["style"] }); });
-    new MutationObserver(() => { if (!page.hidden) { body.scrollTop = 0; render(); } }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(() => { trial = {}; if (!page.hidden) { body.scrollTop = 0; render(); } }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
     const extra = new MutationObserver(movePlus);
     const seek = () => { const x = $("#pz-uc-extra"); if (x) extra.observe(x, { childList: true }); return !!x; };
     if (!seek()) { const wait = new MutationObserver(() => { if (seek()) { wait.disconnect(); movePlus(); } }); wait.observe(body, { childList: true }); }

@@ -987,3 +987,5 @@ body.cr .pz-legal { background: var(--cr-paper); }
 body.cr .pz-legal-bar button { width: 46px; height: 46px; border: 0; background: var(--cr-cta); color: var(--cr-cta-ink); }
 body.cr.theme-v2 .account-password-actions button { min-height: 46px; border: 0 !important; border-radius: 15px !important; background: var(--cr-well) !important; color: var(--cr-ink) !important; font-size: 16px; font-weight: 700; box-shadow: none !important; }
 body.cr.theme-v2 #account-password-save { background: var(--cr-cta) !important; color: var(--cr-cta-ink) !important; }
+/* wings, blanket and wand are wider than Puff: on Home, Puff steps in from the edge */
+body.cr:not([data-cr="running"], [data-cr="summary"]) .screen.is-home #puff-kit-host .pf-wide .pf-svg { transform: translateX(-8%) scale(0.8); }

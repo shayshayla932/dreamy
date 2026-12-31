@@ -112,3 +112,12 @@
 @media (prefers-reduced-motion: reduce){.pf-hop.tapa,.pf-hop.tapb,.pf-d1a,.pf-d1b,.pf-d2a,.pf-d2b,.pf-d3a,.pf-d3b,.pf-d4a,.pf-d4b{animation:none}}
 @media (prefers-reduced-motion: reduce){.pf-hop.fog,.pf-shadow.fog,.pf-fogl.fog,.pf-fogl.fog .pf-wp1,.pf-fogl.fog .pf-wp2,.pf-fogl.fog .pf-wp3,.pf-hop.fog .pf-eyes{animation:none}}
 @media (prefers-reduced-motion: reduce){.pf-hop.hop,.pf-hop.float,.pf-hop.press,.pf-shadow,.pf-shadow.hop,.pf-shadow.float,.pf-shadow.press,.pf-breathe,.pf-breathe.slow,.pf-bump,.pf-eye,.pf-z,.pf-glass.press,.pf-bg.press,.pf-hop.press .pf-eyes,.pf-hop.press .pf-blushes,.pf-hop.press .pf-patch{animation:none}.pf-z{opacity:.8}}
+/* 装饰自己的小动作：翅膀轻轻扇，光环上下浮，都很慢 */
+.pf-w-wings,.pf-w-halo{transform-box:view-box}
+.pf-w-wings{transform-origin:122px 138px;animation:pf-flap 3.4s ease-in-out infinite}
+.pf-w-halo{animation:pf-drift 3.4s ease-in-out infinite}
+@keyframes pf-flap{0%,100%{transform:scale(1,1)}50%{transform:scale(.9,1.03)}}
+@keyframes pf-drift{0%,100%{transform:translateY(1px)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){.pf-w-wings,.pf-w-halo{animation:none}}
+.pf-svg{transform-origin:50% 88%;transition:transform .4s ease}
+.pf-wide .pf-svg{transform:scale(.86)}
