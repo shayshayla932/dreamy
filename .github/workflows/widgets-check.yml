@@ -66,3 +66,17 @@ jobs:
             -sdk iphonesimulator -derivedDataPath "$RUNNER_TEMP/dd" -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error:|warning: .*ios-widget|BUILD" || { tail -60 build.log; exit 1; }
           test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app/PlugIns/PuffWidgets.appex"
+      - name: Draw the iOS widgets
+        run: |
+          mkdir -p "$RUNNER_TEMP/draw/out"
+          cp assets/crayon/*.webp assets/widgets/copy.json assets/widgets/*.ttf "$RUNNER_TEMP/draw/"
+          xcrun -sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios17.0-simulator" -parse-as-library \
+            ios-widget/PuffStore.swift ios-widget/PuffWidgetState.swift ios-widget/PuffWidgetArt.swift ios-widget/preview/Draw.swift \
+            -o "$RUNNER_TEMP/draw/draw"
+          phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if 'iPhone' in d['name']))")
+          xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone"
+          xcrun simctl spawn "$phone" "$RUNNER_TEMP/draw/draw" "$RUNNER_TEMP/draw/out"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ios-widget-previews
+          path: ${{ runner.temp }}/draw/out
