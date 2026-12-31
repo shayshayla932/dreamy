@@ -582,7 +582,7 @@
     const set = new Set();
     const data = readJSON("affirm-pingu-data-v3", {}) || {};
     Object.entries(data.days || {}).forEach(([k, v]) => { if (Number(v) > 0) set.add(k); });
-    Object.entries(data.timeDays || {}).forEach(([k, v]) => { if (Number(v) > 0) set.add(k); });
+    // timeDays only records that the app was open, so it doesn't count as practice.
     Object.entries(data.ritualDays || {}).forEach(([k, v]) => { if (v && (v.robotic || v.visual)) set.add(k); });
     const diary = readJSON("affirm-pingu-diary-v1", []);
     const list = Array.isArray(diary) ? diary : Array.isArray(diary?.entries) ? diary.entries : [];
@@ -704,6 +704,7 @@
     wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
     card.querySelector(".pz-btn").addEventListener("click", close);
     syncWidget();
+    renderHomeHead();
     document.body.appendChild(wrap);
     try { navigator.vibrate?.(18); } catch {}
   }
@@ -1674,6 +1675,7 @@
     onLogout: () => { paintQuota(); },
     decorateEmpty,
     celebrate,
+    refreshStreak: renderHomeHead,
     loading,
     typewrite,
     setSkyMode,
