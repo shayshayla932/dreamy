@@ -22,6 +22,7 @@ struct PuffWidgetState {
     var count = 0
     var streak = 0
     var done = false
+    var wide = false // Puff wears something that reaches past its body, so it is drawn a little smaller
     var week: [Day] = []
 
     var line = ""
@@ -48,6 +49,7 @@ struct PuffWidgetState {
 
         // on iOS every stroke is made in the app, so the count comes with the sync and only holds for that day
         count = app["today"] as? String == today ? app["count"] as? Int ?? 0 : 0
+        wide = app["wide"] as? Bool ?? false
         let days = app["days"] as? [String: String] ?? [:]
         let last = app["last"] as? String ?? ""
         let synced = app["streak"] as? Int ?? 0

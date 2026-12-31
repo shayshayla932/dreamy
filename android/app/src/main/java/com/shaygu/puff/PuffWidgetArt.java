@@ -115,7 +115,7 @@ final class PuffWidgetArt {
       float puff = Math.min(h * 1.02f, w * 0.44f);
       float column = w - puff * 0.86f - pad;
       float used = words(s.headline, head, ink, pad, pad - 1, column, low ? room + 4 : room - 20, Math.min(31, h * 0.2f), 18, 0.94f, false);
-      if (!low) words(s.note, hand, soft, pad, pad + used + 3, column, 22, 17.5f, 13, 1.05f, false);
+      if (!low) words(s.note, hand, soft, pad, pad + used + 3, column - (s.wide ? 18 : 0), 22, 17.5f, 13, 1.05f, false);
       drawPuff(w - puff * 0.98f, h - puff * 0.93f, puff);
       drawStrip(pad, h - pad - stripH + 2, Math.min(w - puff * 0.8f - pad, 244), stripH, false);
     } else if (shape == Shape.LARGE) {
@@ -234,6 +234,11 @@ final class PuffWidgetArt {
   }
 
   private void drawPuff(float x, float y, float size) {
+    if (s.wide) {
+      x += size * 0.06f;
+      y += size * 0.17f;
+      size *= 0.82f;
+    }
     Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
     shadow.setColor("night".equals(s.scene) ? 0x5512103A : s.done || s.count > 0 ? 0x33201A40 : 0x1F17141C);
     canvas.drawOval(new RectF(x + size * 0.1f, y + size * 0.79f, x + size * 0.92f, y + size * 0.93f), shadow);

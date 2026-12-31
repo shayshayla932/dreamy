@@ -37,6 +37,8 @@ final class PuffWidgetState {
   int count;
   int streak;
   boolean done;
+  /** Puff wears something that reaches past its body, so it is drawn a little smaller. */
+  boolean wide;
   final List<Day> week = new ArrayList<>();
 
   String line;
@@ -76,6 +78,7 @@ final class PuffWidgetState {
     String last = app.optString("last", "");
     boolean active = count > 0 || days.has(today) || today.equals(last);
     s.count = count;
+    s.wide = app.optBoolean("wide");
     s.done = count >= STROKES || today.equals(app.optString("full", ""));
     if (today.equals(last)) s.streak = Math.max(1, app.optInt("streak", 0));
     else s.streak = (yesterday.equals(last) ? app.optInt("streak", 0) : 0) + (active ? 1 : 0);

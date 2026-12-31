@@ -55,6 +55,7 @@
   function snapshot() {
     const cr = window.PuffCrayon || {};
     const st = app()?.getState?.() || {};
+    const look = app()?.getPuffLook?.() || {};
     const act = window.PuffUI?.activity?.() || { streak: 0, days: 0, set: new Set() };
     const artOf = (t) => cr.artFor?.(t) || "flower";
     const line = String(st.roboticAffirmation || st.affirmation || "").trim().slice(0, 160);
@@ -82,6 +83,7 @@
       full: rit.robotic || rit.visual || Number(st.days?.[today]) >= 33 ? today : "",
       count: Number(st.days?.[today]) || 0, today,
       days, lines,
+      wide: look.back === "wings" || look.hold === "wand", // these reach past Puff's body
     };
   }
 

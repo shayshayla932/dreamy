@@ -62,7 +62,7 @@ final class PuffWidgetArt {
             let puff = min(h * 1.02, w * 0.44)
             let column = w - puff * 0.86 - pad
             let used = words(s.headline, .head, ink, pad, pad - 1, column, low ? room + 4 : room - 20, min(31, h * 0.2), 18, 0.94)
-            if !low { words(s.note, .hand, soft, pad, pad + used + 3, column, 22, 17.5, 13, 1.05) }
+            if !low { words(s.note, .hand, soft, pad, pad + used + 3, column - (s.wide ? 18 : 0), 22, 17.5, 13, 1.05) }
             drawPuff(w - puff * 0.98, h - puff * 0.93, puff)
             drawStrip(pad, h - pad - stripH + 2, min(w - puff * 0.8 - pad, 244), stripH, labels: false)
         case .large:
@@ -158,7 +158,8 @@ final class PuffWidgetArt {
         art == "sea" ? "st_bird" : paper[art] != nil ? "st_\(art)" : "st_star"
     }
 
-    private func drawPuff(_ x: CGFloat, _ y: CGFloat, _ size: CGFloat) {
+    private func drawPuff(_ left: CGFloat, _ top: CGFloat, _ full: CGFloat) {
+        let x = s.wide ? left + full * 0.06 : left, y = s.wide ? top + full * 0.17 : top, size = s.wide ? full * 0.82 : full
         let shadow = s.scene == "night" ? Self.hex(0x12103A, 0.33) : s.done || s.count > 0 ? Self.hex(0x201A40, 0.2) : Self.hex(0x17141C, 0.12)
         shadow.setFill()
         ctx.fillEllipse(in: CGRect(x: x + size * 0.1, y: y + size * 0.79, width: size * 0.82, height: size * 0.14))

@@ -185,6 +185,7 @@ public class WidgetTest {
     Object[][] lines = {
       {"blank", "I am already enough as I am", "flower", 0}, {"started", "I am already enough as I am", "flower", 14}, {"done", "I am already enough as I am", "flower", 33},
       {"door", "The right work is finding me", "door", 33}, {"heart", "I am loved without trying", "heart", 33}, {"moon", "Tonight I will sleep deeply", "moon", 20},
+      {"moon_done", "Tonight I will sleep deeply", "moon", 33},
       {"orange", "My body feels light and strong", "orange", 33}, {"path", "I know where I am going", "path", 26}, {"rainbow", "Good people find their way to me", "rainbow", 33},
       {"sea", "I wake up by the ocean", "sea", 33},
       {"long", "Every day I am becoming the calm, confident and wonderfully generous person I always knew that I could be", "path", 8},
