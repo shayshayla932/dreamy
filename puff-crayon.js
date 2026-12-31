@@ -212,6 +212,7 @@
   /* ---------- text that always fits its box ---------- */
   function fit(el, max, min, maxHeight) {
     if (!el || !el.clientWidth) return;
+    el.style.setProperty("transition", "none", "important"); // reduced-motion rules leave a tiny transition that spoils the measuring
     let size = max;
     el.style.fontSize = `${size}px`;
     while (size > min && (el.scrollHeight > maxHeight + 2 || el.scrollWidth > el.clientWidth + 1)) {
